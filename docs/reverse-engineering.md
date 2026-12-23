@@ -68,3 +68,12 @@ Loguri in folderul jocului: `aimsg.log`, `warn.log`, `ht2_gog.log`. De la v4, li
 - v6 rescrie 0x5685E0: în multiplayer index % 8 = stația (`[0x68C280]`), pas 8, 62 de numere pe stație; peste limită trece la pas 1.
 - `_Vehicle` cu jucător invalid: `[jucător+0x58] != 0x12345678`. Testat la 0x4CF881 și 0x4D0E98.
 - killPlayer 0x446670 trimite evenimentul 7, care șterge mașina după număr (vrId), deci un număr greșit lasă mașini orfane.
+
+## Obiecte în rețea și semiremorci, din v7
+- 0x5C5300 (constructor obiect propriu, prin 0x57C250) anunță crearea: mesaj 0x384 / 0x387. netID = 2 x (5 x număr mașină + 500000). Distructorul 0x5C58E0 anunță ștergerea.
+- 0x57C740 (prin 0x544050) e constructorul pentru copii la distanță; nu anunță nimic.
+- 0x571FC0 încarcă un obiect. Pentru camioane, parametrul +0xC == 2 înseamnă „primit din rețea”. Pentru semiremorci (0x572502) testul lipsea, iar 0x4D82B0 trimitea 0.
+- 0x4D8AC0: evenimentele încărcăturilor; 0x5712F0 creează semiremorca. Fiecare stație își generează propriile încărcături.
+- Cuplare: 0x55EBF0 / 0x55E710, cere vt[1] == 2 și fizică locală (+0x5460). Copiile la distanță au vt[1] == 0.
+- Poziție în afara limitei (~15000 pe axă): 0x58DEF0 oprește jocul și scrie detaliile în `warn.log`.
+- Cod nou în funcția nefolosită 0x4E4D40 (346 octeți, folosiți 93).

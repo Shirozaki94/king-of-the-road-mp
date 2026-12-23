@@ -1,7 +1,7 @@
 {
-  "version": "v6",
+  "version": "v7",
   "original_sha256": "0DF6861C9E67C2A2AE373CFF8D765AE41CC76079D8F84B9340E609263EDD983F",
-  "patched_sha256": "F8ECB460A49C279D6A46B3C5EA41CA6A37625C3C4819105130F6241B38CC4454",
+  "patched_sha256": "D9CA5A9564E7012FA36B0C79CBA5F996B80FF31FF6C920D99E37F4F9CD980D9E",
   "patches": [
     {
       "offset": "111E31",
@@ -128,6 +128,30 @@
       "old": "8D4C24048D968C50000051518BCC52E844C5F4FFE86FEEF6FF",
       "new": "8B968C50000066817A58785675648D4C24045152E86FEEF6FF",
       "why": "Acelasi test, celalalt loc (Ai_main 16719)"
+    },
+    {
+      "offset": "D8783",
+      "old": "6A00",
+      "new": "6A02",
+      "why": "Semiremorca primita prin retea e marcata ca atare, la fel ca un camion"
+    },
+    {
+      "offset": "17251A",
+      "old": "83B914050000010F8E5C010000",
+      "new": "E92528F7FF9090909090909090",
+      "why": "Semiremorca primita devine copie la distanta, nu una proprie anuntata inapoi la nesfarsit"
+    },
+    {
+      "offset": "D8C36",
+      "old": "E8B5860900",
+      "new": "E825C10000",
+      "why": "Incarcaturile fiecarei statii apar decalate cu 4 m, nu una in alta"
+    },
+    {
+      "offset": "E4D40",
+      "old": "558BEC5657837D0800750733C0E9A70000008B7D1C83C704B90C000000BE50157000F3A58B45108B4D1C83C14C8B1089118B50048951048B40088941088B4D148B551C83C2588B0189028B41048942048B4908894A088B551C8B450C89",
+      "new": "0000804083B914050000010F8FD6D70800837D0C020F84CCD70800E923D90800E8DB92F8FF50DB042458D80D404D4E00D9C0D84C2410D8442434D95C2434D9C0D84C2414D8442438D95C2438D84C2418D844243CD95C243CE953C50800",
+      "why": "Cod nou: semiremorci (in functia nefolosita 0x4E4D40)"
     }
   ]
 }

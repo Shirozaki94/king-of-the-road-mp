@@ -1,10 +1,16 @@
 # Changelog
 
+## v7 (2026-12-23)
+- Reparat crash-ul de la semiremorci (`FATAL dynamic error`, `STrailerM` la poziția 15001, 517, 4753). Fiecare calculator credea că semiremorca primită e a lui, o recrea și o anunța înapoi, la nesfârșit, iar fiecare recreare o muta cu ~1 m. Acum semiremorca primită e o copie condusă de la distanță, la fel ca un camion.
+- Încărcăturile de la depozite sunt generate separat pe fiecare calculator și puteau apărea una în alta. Ale laptopului sunt acum decalate lateral cu 4 m.
+- Limitare: nu poți cupla semiremorca celuilalt jucător, doar pe ale tale.
+- Verificat în emulator, netestat încă în joc.
+
 ## v6 (2026-12-23)
 - Reparată cauza probabilă a crash-ului de la 1-2 secunde după ce jucătorii se văd. Ambele calculatoare dădeau aceleași numere unor mașini diferite (PC-ul de la 0, laptopul de la 8), iar o mașină primită prin rețea o ștergea pe cea locală cu același număr, inclusiv camionul jucătorului. Acum fiecare stație are numerele ei, la camioane și la semiremorci. Limită nouă: 62 de mașini simultan pe stație fără risc de suprapunere.
 - O mașină rămasă fără șofer AI nu mai închide jocul, în cele două locuri unde au căzut PC-ul (`Ai_main.cpp:15275`) și laptopul (`Ai_main.cpp:16719`). Poate rămâne nemișcată pe drum.
 - Testat în joc cu v5: ambii jucători se văd în lumea deschisă; crash-ul 0x4EAF00 nu a mai apărut.
-- v6 e verificat în emulator, netestat încă în joc.
+- Testat în joc: camioanele se mișcă fluid, se ciocnesc și își dau damage. Aproape 4 minute de la pornire până la crash-ul de la semiremorci, reparat în v7.
 
 ## v5 (2026-12-23)
 - Reparat crash-ul de pe laptop de după Ready (`c0000005` la 0x4EAF00, același în v2 și v3). Jocul verifică periodic combustibilul tuturor mașinilor și citea un pointer gol la o mașină fără fizică locală. Acum o sare.

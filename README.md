@@ -25,7 +25,8 @@ După un crash, pornește `download-log.bat` pe PC și `upload-log.bat` pe lapto
 | Funcție | Stare |
 |---|---|
 | Curse în LAN, joc original | merge |
-| Harta campaniei în multiplayer | v6, de testat (în v5 jucătorii s-au văzut 1-2 secunde) |
+| Harta campaniei în multiplayer | Merge din v6: mers fluid, coliziuni, damage |
+| Semiremorci în multiplayer | v7, de testat |
 | Camioane la vânzare în multiplayer | oprite temporar |
 | Marfă, magazine, economie comună | neverificat |
 
