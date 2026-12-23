@@ -1,0 +1,14 @@
+# Testare fără două calculatoare
+
+Pornește două instanțe ale jocului sub Wine 9 pe Linux, fiecare cu ecran virtual și IP propriu, conectate între ele. Așa a fost găsit și reparat blocajul din v10.
+
+- `dp.c`: înlocuitor pentru DirectPlay (Wine 9 nu poate fi host). Doar pentru teste. Scrie în `dp.log`, în fiecare secundă, cadrele, mesajele trimise și primite și coada.
+- `ach.c`: înlocuitor pentru `ht2ach.dll`; ține fereastra jocului pe tot ecranul virtual.
+- `mk.py`: schimbă două dimensiuni de fereastră în copia de test.
+- `go.sh exe`: pornește ambele jocuri, creează sesiunea și apasă START. `ui.sh A|B click x y` sau `key K`.
+- `cmp.py`: compară pozițiile mașinilor și remorcilor între cele două jocuri.
+- `drive.py`: pilot automat prin tastatură. `soak.py secunde seed`: condus și meniuri la întâmplare, se oprește dacă un joc nu mai avansează 6 secunde.
+
+Pregătire: `/run/user/0` trebuie să existe; două namespace-uri de rețea, `ga` (192.168.77.1) și `gb` (192.168.77.2); CLSID-ul DirectPlay `{D1EB6D20-8923-11D0-9D97-00A0C90A43CB}` îndreptat spre `dpstub.dll`; `VideoMemorySize=256` în registrul Wine; `fullscreen=on`, `video=274` în `TRUCK.INI`; nume de șofer diferit pe B. Căile din scripturi sunt cele din mediul meu.
+
+Jocul nu e inclus.

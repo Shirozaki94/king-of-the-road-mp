@@ -1,12 +1,18 @@
 # Changelog
 
+## v10 (2026-12-23)
+- Reparat blocajul de la F2. Sortarea clasamentului intra în buclă infinită când doi jucători umani aveau același punctaj. În campania originală e un singur om, deci nu se vedea.
+- Reparat un al doilea blocaj, găsit la testare: obiectele create la fel pe ambele calculatoare (remorci, tomberoane, trafic) se suprapuneau cu copiile celuilalt și se ciocneau la nesfârșit. Copiile de pe celălalt calculator se ciocnesc acum doar cu camionul tău.
+- Limitare: treci prin remorca și prin tomberoanele celuilalt jucător. Camioanele se ciocnesc în continuare între ele.
+- Testat cu două instanțe ale jocului sub Wine, conectate între ele: F1, F2, F3, Tab, ESC, Pause, 911, cuplarea și tractarea remorcii pe ambele, încărcarea la poartă, ciocniri între camioane, 7 minute de condus și meniuri la întâmplare. Livrarea și plata nu sunt testate.
+
 ## v9 (2026-12-23)
 - Meniurile nu mai opresc jocul în multiplayer. Cu meniul ESC deschis, lumea, traficul și rețeaua merg mai departe, iar în spate se vede jocul în mișcare, nu o poză.
 - F1, F2 și F3 deschid panourile fără pauză. Se închid cu aceeași tastă sau cu ESC. F2 era blocat în multiplayer.
 - Tasta Pause nu mai are efect în multiplayer.
 - Filmulețele de la evenimente nu mai pornesc în multiplayer, fiindcă opreau jocul.
 - În single-player pauza rămâne ca înainte.
-- Include v8. Verificat în emulator, netestat încă în joc.
+- Include v8. În joc: F2 bloca jocul, reparat în v10.
 
 ## v8 (2026-12-23)
 - La pornire, aceeași marfă la aceleași porți pe toate calculatoarele, diferită de la o sesiune la alta. După ce cineva ia marfă sau expiră o comandă, înlocuitoarele pot diferi.

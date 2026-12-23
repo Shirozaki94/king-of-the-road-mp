@@ -98,13 +98,25 @@ va=open('t/v9a.bin','rb').read(); vb=open('t/v9b.bin','rb').read()
 assert SY['trl']==0x4e4d40 and 0x4e4d40+len(va)<=0x4e4e9a and BA+len(vb)<=0x4e9b0e
 def was(o,h): assert O[o:o+len(h)//2].hex()==h,(hex(o),O[o:o+len(h)//2].hex())
 was(0x17251a,'83b914050000010f8e5c010000'); was(0xd877c,'8b9424d40200006a00'); was(0x197750,'39b8240500007546'); was(0x34ac6,'e86589feff'); was(0x145c5e,'e8bdf9ffff'); was(0x1c3e9f,'e8dce9ffff'); was(0x16fe96,'754f')
-was(0x1e17c7,'8b16ff92ac000000'); was(0x1e1820,'8bbef0000000'); was(0x1b7d70,'83ec108b442420'); was(0x1e1a8c,'663d13007545'); was(0x1271c0,'a1e8db6c00'); was(0x1977e6,'e87540f7ff'); was(0x10b850,'8b0d54d46c0033c085c90f95c0c39090'); was(0x1976b1,'740e'); was(0x1976e0,'7405'); was(0x175082,'753e')
+was(0x173b15,'dd46f8dc1edfe0f6c4407429837c2428017522'); was(0x173b53,'8b44241085c00f8576ffffff'); was(0x1e17c7,'8b16ff92ac000000'); was(0x1e1820,'8bbef0000000'); was(0x1b7d70,'83ec108b442420'); was(0x1e1a8c,'663d13007545'); was(0x1271c0,'a1e8db6c00'); was(0x1977e6,'e87540f7ff'); was(0x10b850,'8b0d54d46c0033c085c90f95c0c39090'); was(0x1976b1,'740e'); was(0x1976e0,'7405'); was(0x175082,'753e')
 EN=0x5c2700
 en=A("""push esi; push edi; mov edi, ecx; push 0x20; call 0x631d33; mov esi, eax; xor eax, eax; add esp, 4; cmp esi, eax; je fin
 mov ecx, dword ptr [esp+0x10]; mov edx, dword ptr [esp+0x14]; mov dword ptr [esi+4], eax; mov dword ptr [esi+8], eax; mov dword ptr [esi+0x18], eax
 mov eax, dword ptr [esp+0xc]; mov dword ptr [esi+0x10], ecx; push esi; mov ecx, edi; mov dword ptr [esi], 0x650938; mov dword ptr [esi+0xc], eax; mov dword ptr [esi+0x14], edx; call 0x5c2810
 fin: mov eax, esi; pop edi; pop esi; ret 0xc""",EN); assert len(en)<=0x4d,len(en)
 def pad(b,n): assert len(b)<=n; return b+b'\x90'*(n-len(b))
+# --- v10: perechi de ciocnire. Copia unui obiect de pe alta statie se ciocneste doar cu camionul tau si doar daca e camion/masina (clasa 100)
+PR=0x4e9900; assert BA+len(vb)<=PR
+pr=A('''cmp esi, edi; je skip; cmp esi, dword ptr [edi+0x2528]; je skip
+cmp byte ptr [0x68c27c], 0; je keep
+mov eax, dword ptr [esi+0x174]; or eax, dword ptr [edi+0x174]; je keep
+mov eax, dword ptr [0x6952a0]; add eax, 0x10; cmp eax, esi; je cls; cmp eax, edi; jne skip
+cls:
+mov eax, dword ptr [esi+0x4a4]; sub eax, 2000000; cmp eax, 5000; jae skip
+mov eax, dword ptr [edi+0x4a4]; sub eax, 2000000; cmp eax, 5000; jae skip
+keep: jmp 0x590c37
+skip: jmp 0x590d40''',PR); assert PR+len(pr)<=0x4e9b0e
+was(0x190c23,'3bf70f84150100003bb7282500000f8409010000')
 P=[(0x111E31,b'\x18','Circuit incarca modelele din ENV in loc de MENV'),
 (0x112271,b'\x78','Circuit incarca datele AI din ENV in loc de MENV'),
 (0x171DD1,b'\x18','Terenul vine din ENV in loc de MTR'),
@@ -144,7 +156,11 @@ P=[(0x111E31,b'\x18','Circuit incarca modelele din ENV in loc de MENV'),
 (0x1976B1,b'\xeb','F2 merge si in lumea deschisa'),
 (0x1976E0,b'\xeb','F2 fara calculul de clasament din curse'),
 (0x175082,b'\x90\x90','F2 arata panoul din campanie'),
+(0x173B15,b'\xeb\x33'+pad(A('dec dword ptr [esp+0x18]; jg 0x573ad5; jmp 0x573b5f',0x573b17),17),'F2: doi soferi cu acelasi punctaj nu mai blocheaza sortarea la nesfarsit'),
+(0x173B53,pad(A('cmp dword ptr [esp+0x10],0; jne 0x573b17; jmp 0x573b5f',0x573b53),12),'F2: numar limitat de treceri la sortare'),
 (0xE4D40,va,'Cod nou: semiremorci, panou (functie nefolosita)'),
+(0x190C23,pad(A(f'jmp {PR}',0x590c23),20),'Copiile de pe celalalt calculator se ciocnesc doar cu camionul tau: gata cu obiectele suprapuse care blocau fizica'),
+(PR-0x400000,pr,'Cod nou: perechi de ciocnire (functie nefolosita)'),
 (BA-0x400000,vb,'Cod nou: marfa comuna, semiremorci ascunse (functie nefolosita)')]
 for i,(o,b,w) in enumerate(P):
     for o2,b2,w2 in P[i+1:]: assert o+len(b)<=o2 or o2+len(b2)<=o,(w,w2)
@@ -202,7 +218,7 @@ from capstone import *
 md=Cs(CS_ARCH_X86,CS_MODE_32)
 for a in (0x46d8d9,0x46d9da,0x46d975): print('\n'.join(f'{i.address:x} {i.mnemonic} {i.op_str}' for i in list(md.disasm(bytes(d[a-0x400000:a-0x400000+30]),a))[:3]))
 sha=lambda b: hashlib.sha256(b).hexdigest().upper()
-json.dump(dict(version='v9',original_sha256=sha(O),patched_sha256=sha(bytes(d)),patches=L),open('king-of-the-road-mp/mod/patch.json','w'),indent=2)
+json.dump(dict(version='v10',original_sha256=sha(O),patched_sha256=sha(bytes(d)),patches=L),open('king-of-the-road-mp/mod/patch.json','w'),indent=2)
 open('t/expect.exe','wb').write(d); print('cave used',len(blob))
 
 def jump(start,regs,mem,stops):

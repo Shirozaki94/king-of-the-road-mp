@@ -26,11 +26,12 @@ După un crash, pornește `download-log.bat` pe PC și `upload-log.bat` pe lapto
 |---|---|
 | Curse în LAN, joc original | merge |
 | Harta campaniei în multiplayer | Merge din v6: mers fluid, coliziuni, damage |
-| Stabilitate | v7: peste 15 minute fără erori |
-| Aceeași marfă la amândoi, remorca celuilalt, bani pe F3 | v8, de testat |
-| Meniuri fără pauză | v9, de testat |
+| Stabilitate | v10: 7 minute de test automat fără blocaj |
+| Aceeași marfă la amândoi, remorca celuilalt, bani pe F3 | merge din v8 |
+| Meniuri fără pauză (ESC, F1, F2, F3) | merge din v10 |
+| Încărcare la poartă | merge; camioanele cap-tractor au nevoie întâi de o semiremorcă (T, apoi Num +) |
 | Camioane la vânzare în multiplayer | oprite temporar |
-| Marfă, magazine, economie comună | neverificat |
+| Livrare și plată, magazine, economie comună | neverificat |
 
 Trial poate avea terenul greșit în `king_mp_open.exe`. Pentru Trial folosește `king.exe`.
 

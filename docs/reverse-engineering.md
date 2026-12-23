@@ -34,7 +34,7 @@ Jocul are multiplayer nativ prin DirectPlay4, iar motorul AI al lumii deschise a
 | [0x6CDBF8]+0x180 | tipul ales la HOST: 0 = Circuit (`MENV`), 1 = Trial (`MTR`), 2 = Truck Ball (`MTB`) |
 
 ## Structura `_Vehicle` (0x5578 bytes)
-Pozitie +0x1A4 (3 float), matrice 3x4 +0x2C4, tip vehicul +0x28B4, jucator AI +0x509C, netID +0x4B4.
+Pozitie +0x228 (3 float; +0x1A4 nu e pozitia), matrice 3x4 +0x2C4, tip vehicul +0x28B4, jucator AI +0x509C, netID +0x4B4.
 
 ## Tipuri de jucatori AI
 1 LIVE, 5 POLICE, 6 MAFIA, 7 DUMB, 8 GHOST (trafic langa jucator), 9 DEALER (camion la vanzare).
@@ -91,3 +91,13 @@ Loguri in folderul jocului: `aimsg.log`, `warn.log`, `ht2_gog.log`. De la v4, li
 - Meniul ESC (0x510EF0) cheamă 0x50B880: scoate biții lumii (vt+0x20) și face o captură în `[0x6CD454]`. Cu lumea oprită nu mai rulează nici rețeaua (0x5C45E0, din vt+0x6C al lumii).
 - v9: la 0x5E17C7 și 0x5E1820, dacă e multiplayer și există captură, lumea se execută înaintea celorlalte obiecte. 0x5B7D70 nu mai desenează captura.
 - Panouri: F1 = +0x510, F2 = +0x504, F3 = +0x508 față de `[0x6CDBCC]`. Filmulețe: 0x5271C0.
+
+## Blocaje, din v10
+- F2 (`0x5739E0`): bubble sort după punctaj. La egalitate schimba locurile dacă al doilea e jucător uman (tip 1), deci cu doi oameni la egalitate nu se termina. Reparat la 0x573B15 și 0x573B53.
+- Obiect fizic (CarV) = `_Vehicle` + 0x10. Câmpuri: +0x174 copie de pe altă stație, +0x4A4 netID, +0x218 poziție, +0x2528 obiectul cuplat, +0xDB4 cei mai apropiați 6 vecini. Lista tuturor: `[0x6F549C]`, următorul la +0x180.
+- 0x590BC0 alege vecinii cu care se verifică ciocnirea. 0x585480 aplică ciocnirea; dacă ținta e copie, trimite mesajul tip 1 (0x128 octeți) stației proprietare. Obiecte suprapuse pe ambele stații = mesaje la nesfârșit.
+- Vehiculul jucătorului local: `[0x6952A0]`. Poziția în `_Vehicle`: +0x228.
+- Tomberoanele (clasele 261-271, `etrashboxes.sch`) sunt create pe fiecare stație și anunțate în rețea. Traficul (stare 8) la fel.
+- Trimiterea DirectPlay: SendEx cu 0x601 (garantat, asincron), circa 3 mesaje pe cadru. Receptorul 0x5C45E0 golește coada în fiecare cadru.
+- Copia unei remorci stă la ~1,1 m de original.
+- Mediul de test cu două instanțe: `tests/wine`.
