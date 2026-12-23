@@ -13,6 +13,7 @@ from pathlib import Path
 from secrets import choice, token_bytes
 from socket import AF_INET, SOCK_DGRAM, SOCK_STREAM, create_connection, socket
 from struct import Struct
+from subprocess import DEVNULL, PIPE, SubprocessError, run
 import sys
 from time import monotonic, sleep, strftime
 from zipfile import ZIP_DEFLATED, BadZipFile, ZipFile
@@ -22,7 +23,7 @@ HELLO = b"KOTRLOG1"
 SIZE = Struct(">Q")
 MAC = 32
 LOGS = ("aimsg.log", "warn.log", "ht2_gog.log")
-NAMES = (*LOGS, "info.txt")
+NAMES = (*LOGS, "info.txt", "events.xml")
 MOST_BYTES = 32 * 1024 * 1024
 WAIT_SECONDS = 600
 LETTERS = "ABCDEFGHJKMNPQRSTUVWXYZ23456789"
@@ -65,12 +66,27 @@ def find_game(root: Path) -> Path | None:
     return None
 
 
+def crash_events() -> bytes:
+    """Ultimele crash-uri ale jocului din Windows Event Viewer. Doar king.exe si king_mp_open.exe."""
+    query = ("*[System[(EventID=1000 or EventID=1001 or EventID=1002)] and "
+             "EventData[(Data='king_mp_open.exe' or Data='king.exe')]]")
+    try:
+        found = run(["wevtutil", "qe", "Application", f"/q:{query}", "/f:xml", "/rd:true", "/c:12"],
+                    stdout=PIPE, stderr=DEVNULL, timeout=30)
+    except (OSError, SubprocessError):
+        return b""
+    return found.stdout[:1_000_000] if found.returncode == 0 else b""
+
+
 def pack(game: Path) -> tuple[bytes, list[str]]:
     exe = game / "king_mp_open.exe"
     version = sha256(exe.read_bytes()).hexdigest() if exe.is_file() else "lipseste"
     memory, names = BytesIO(), []
     with ZipFile(memory, "w", ZIP_DEFLATED, strict_timestamps=False) as archive:
         archive.writestr("info.txt", f"trimis {strftime('%Y-%m-%d %H:%M:%S')}\nking_mp_open.exe {version}\n")
+        if events := crash_events():
+            archive.writestr("events.xml", events)
+            names.append("events.xml")
         for name in LOGS:
             path = game / name
             if path.is_file() and path.stat().st_size < MOST_BYTES // 4:
@@ -206,6 +222,9 @@ def download(root: Path, wait: float = WAIT_SECONDS, port: int = PORT, address: 
                 except (OSError, ValueError, BadZipFile) as error:
                     print(f"Nu a mers: {error}. Mai astept.")
                     continue
+            if events := crash_events():
+                (folder.parent / "pc").mkdir(parents=True, exist_ok=True)
+                (folder.parent / "pc" / "events.xml").write_bytes(events)
             print(f"GATA. Am primit: {', '.join(names)}\nFolder: {folder}")
             return 0
     print("Nu a venit nimic de la laptop.")

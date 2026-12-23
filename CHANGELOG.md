@@ -3,7 +3,7 @@
 ## v4 (2026-12-23)
 - `Invalid id PlayerId`, imediat după ce laptopul trece pe Ready: jocul cere poziția unui jucător care nu există. Acum folosește poziția jucătorului local în loc să se închidă. Cauza exactă încă nu e confirmată.
 - Nou: la orice eroare AI, `aimsg.log` primește o linie `TRACE` cu lanțul de apeluri.
-- Nou: `upload-log.bat` (laptop) și `download-log.bat` (PC) aduc logurile laptopului pe PC.
+- Nou: `upload-log.bat` (laptop) și `download-log.bat` (PC) aduc logurile laptopului pe PC, plus crash-urile jocului din Event Viewer.
 - Verificat în emulator, netestat încă în joc.
 
 ## v3 (2026-12-23)

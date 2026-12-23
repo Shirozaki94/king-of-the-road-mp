@@ -19,7 +19,7 @@ Windows trebuie să aibă DirectPlay activat (Windows Features → Legacy Compon
 Joacă numai în LAN sau VPN, cu oameni de încredere: jocul acceptă pachetele de rețea fără să le verifice.
 
 ## Loguri de pe celălalt calculator
-După un crash, pornește `download-log.bat` pe PC și `upload-log.bat` pe laptop, în orice ordine. Prima dată, laptopul cere IP-ul și codul afișate pe PC, apoi le ține minte. Logurile ajung în `logs\laptop`. Ai nevoie de Python 3.10 sau mai nou pe ambele.
+După un crash, pornește `download-log.bat` pe PC și `upload-log.bat` pe laptop, în orice ordine. Prima dată, laptopul cere IP-ul și codul afișate pe PC, apoi le ține minte. Logurile ajung în `logs\laptop`, împreună cu crash-urile jocului din Windows Event Viewer (`events.xml`, doar cele pentru `king.exe` și `king_mp_open.exe`). Ai nevoie de Python 3.10 sau mai nou pe ambele.
 
 ## Stare
 | Funcție | Stare |

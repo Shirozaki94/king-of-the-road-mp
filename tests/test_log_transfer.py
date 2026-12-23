@@ -41,6 +41,16 @@ class Transfer(unittest.TestCase):
         result, _ = self.run_both([], 47902, upload_first=True)
         self.assertEqual(result, {"pc": 0, "laptop": 0})
 
+    def test_crash_events_travel_too(self):
+        with patch.object(lt, "crash_events", return_value=b"<Event/>"):
+            result, _ = self.run_both(["127.0.0.1", "ABCDEFGHJK"], 47904)
+        self.assertEqual(result, {"pc": 0, "laptop": 0})
+        self.assertEqual((self.pc / "logs/laptop/events.xml").read_bytes(), b"<Event/>")
+        self.assertEqual((self.pc / "logs/pc/events.xml").read_bytes(), b"<Event/>")
+
+    def test_no_event_log_is_fine(self):
+        self.assertEqual(lt.crash_events(), b"")
+
     def test_wrong_code_writes_nothing(self):
         result, out = self.run_both(["127.0.0.1", "ZZZZZZZZZZ"], 47903)
         self.assertEqual(result, {"pc": 1, "laptop": 1})
