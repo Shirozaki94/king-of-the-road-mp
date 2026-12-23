@@ -36,6 +36,14 @@ Jocul are multiplayer nativ prin DirectPlay4, iar motorul AI al lumii deschise a
 ## Structura `_Vehicle` (0x5578 bytes)
 Pozitie +0x1A4 (3 float), matrice 3x4 +0x2C4, tip vehicul +0x28B4, jucator AI +0x509C, netID +0x4B4.
 
+## Tipuri de jucatori AI
+1 LIVE, 5 POLICE, 6 MAFIA, 7 DUMB, 8 GHOST (trafic langa jucator), 9 DEALER (camion la vanzare).
+Campuri in jucator: tip +0x54, flaguri +0x58 (0x100 = condus de alta statie), stare +0x5C, proprietar +0x2C8.
+Contorul de nume e global, la 0x68C0B8, si porneste de la 0 pe fiecare statie.
+0x42D470 verifica la fiecare cadru ca DEALER are flagurile 0x04 si 0x40 si starea 0x100; altfel `Internal error 9967/9969/9971`.
+0x4222C0 creeaza dealerii, pe fiecare statie separat.
+Mesaje: 0x3DF jucator nou, 0x3E0 actualizare, 0x3E2 anunta serverul. Nu am gasit mesaj de stergere.
+
 ## Crash-uri
 Loguri in folderul jocului: `aimsg.log`, `warn.log`, `ht2_gog.log`.
 

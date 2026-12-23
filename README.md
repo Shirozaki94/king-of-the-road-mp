@@ -22,7 +22,8 @@ Joacă numai în LAN sau VPN, cu oameni de încredere: jocul acceptă pachetele 
 | Funcție | Stare |
 |---|---|
 | Curse în LAN, joc original | merge |
-| Harta campaniei în multiplayer | v2, de testat |
+| Harta campaniei în multiplayer | v3, de testat |
+| Camioane la vânzare în multiplayer | oprite temporar |
 | Marfă, magazine, economie comună | neverificat |
 
 Trial poate avea terenul greșit în `king_mp_open.exe`. Pentru Trial folosește `king.exe`.

@@ -1,7 +1,7 @@
 {
-  "version": "v2",
+  "version": "v3",
   "original_sha256": "0DF6861C9E67C2A2AE373CFF8D765AE41CC76079D8F84B9340E609263EDD983F",
-  "patched_sha256": "C928130CF2CAC03EEE2E62CE7A961C12204A5AE86DB186FC100F46ABE684A665",
+  "patched_sha256": "3BB7D89A3AE94B0E952A53F1212F9CCD8864373F22D74CD20CDCCF946A51DAA2",
   "patches": [
     {
       "offset": "111E31",
@@ -25,13 +25,37 @@
       "offset": "230A8",
       "old": "E89327FFFF",
       "new": "E8D36D2200",
-      "why": "createNewPlayer trece prin codul nou"
+      "why": "createNewPlayer (lumea deschisa) trece prin codul nou"
+    },
+    {
+      "offset": "222C0",
+      "old": "538B5C240C",
+      "new": "E9EC7B2200",
+      "why": "In multiplayer nu se mai creeaza DEALER-i (camioane la vanzare)"
+    },
+    {
+      "offset": "21CC3",
+      "old": "E8A8BE0400",
+      "new": "E8FD812200",
+      "why": "DEALER primeste flagurile inainte sa fie anuntat in retea"
+    },
+    {
+      "offset": "6D8D9",
+      "old": "8B44241068",
+      "new": "E997000000",
+      "why": "Jucator primit de doua ori: ignorat, nu crash"
+    },
+    {
+      "offset": "6D9DA",
+      "old": "8B44241468",
+      "new": "E945010000",
+      "why": "Actualizare pentru un jucator sters local: ignorata, nu crash"
     },
     {
       "offset": "249E7C",
-      "old": "0000000000000000000000000000000000000000000000000000000000000000000000000000000000",
-      "new": "00007041E8BB41E2FF50DB0424D80D7C9E6400DC0500A96800DD1D00A968005889442408E99BB9DCFF",
-      "why": "Cod nou: nume unic si loc de parcare separat pentru fiecare jucator"
+      "old": "000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+      "new": "00007041E8BB41E2FF50DB0424D80D7C9E6400DC0500A96800DD1D00A96800588944240869C040420F000105B8C06800E98FB9DCFF803D7CC26800007401C3538B5C240CE90084DDFF8B4C240483495840C7415C00010000E9973CE2FF",
+      "why": "Cod nou: nume unice, locuri de parcare separate, dealeri"
     }
   ]
 }
