@@ -1,0 +1,37 @@
+{
+  "version": "v2",
+  "original_sha256": "0DF6861C9E67C2A2AE373CFF8D765AE41CC76079D8F84B9340E609263EDD983F",
+  "patched_sha256": "C928130CF2CAC03EEE2E62CE7A961C12204A5AE86DB186FC100F46ABE684A665",
+  "patches": [
+    {
+      "offset": "111E31",
+      "old": "10",
+      "new": "18",
+      "why": "Circuit incarca modelele din ENV in loc de MENV"
+    },
+    {
+      "offset": "112271",
+      "old": "70",
+      "new": "78",
+      "why": "Circuit incarca datele AI din ENV in loc de MENV"
+    },
+    {
+      "offset": "171DD1",
+      "old": "08",
+      "new": "18",
+      "why": "Terenul vine din ENV in loc de MTR"
+    },
+    {
+      "offset": "230A8",
+      "old": "E89327FFFF",
+      "new": "E8D36D2200",
+      "why": "createNewPlayer trece prin codul nou"
+    },
+    {
+      "offset": "249E7C",
+      "old": "0000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+      "new": "00007041E8BB41E2FF50DB0424D80D7C9E6400DC0500A96800DD1D00A968005889442408E99BB9DCFF",
+      "why": "Cod nou: nume unic si loc de parcare separat pentru fiecare jucator"
+    }
+  ]
+}
