@@ -92,12 +92,13 @@ assert not any(O[0x249fde:0x24a000])
 
 # --- v7/v8: semiremorci, marfa comuna, bani
 import subprocess
-SY={l.split()[2]:int(l.split()[0],16) for l in subprocess.check_output(['nm','t/v8.elf'],text=True).splitlines()}
-BA=int([l for l in subprocess.check_output(['objdump','-h','t/v8.elf'],text=True).splitlines() if ' .b ' in l][0].split()[3],16); assert 0x4e9677<=BA<0x4e9680
-va=open('t/v8a.bin','rb').read(); vb=open('t/v8b.bin','rb').read()
+SY={l.split()[2]:int(l.split()[0],16) for l in subprocess.check_output(['nm','t/v9.elf'],text=True).splitlines()}
+BA=int([l for l in subprocess.check_output(['objdump','-h','t/v9.elf'],text=True).splitlines() if ' .b ' in l][0].split()[3],16); assert 0x4e9677<=BA<0x4e9680
+va=open('t/v9a.bin','rb').read(); vb=open('t/v9b.bin','rb').read()
 assert SY['trl']==0x4e4d40 and 0x4e4d40+len(va)<=0x4e4e9a and BA+len(vb)<=0x4e9b0e
 def was(o,h): assert O[o:o+len(h)//2].hex()==h,(hex(o),O[o:o+len(h)//2].hex())
 was(0x17251a,'83b914050000010f8e5c010000'); was(0xd877c,'8b9424d40200006a00'); was(0x197750,'39b8240500007546'); was(0x34ac6,'e86589feff'); was(0x145c5e,'e8bdf9ffff'); was(0x1c3e9f,'e8dce9ffff'); was(0x16fe96,'754f')
+was(0x1e17c7,'8b16ff92ac000000'); was(0x1e1820,'8bbef0000000'); was(0x1b7d70,'83ec108b442420'); was(0x1e1a8c,'663d13007545'); was(0x1271c0,'a1e8db6c00'); was(0x1977e6,'e87540f7ff'); was(0x10b850,'8b0d54d46c0033c085c90f95c0c39090'); was(0x1976b1,'740e'); was(0x1976e0,'7405'); was(0x175082,'753e')
 EN=0x5c2700
 en=A("""push esi; push edi; mov edi, ecx; push 0x20; call 0x631d33; mov esi, eax; xor eax, eax; add esp, 4; cmp esi, eax; je fin
 mov ecx, dword ptr [esp+0x10]; mov edx, dword ptr [esp+0x14]; mov dword ptr [esi+4], eax; mov dword ptr [esi+8], eax; mov dword ptr [esi+0x18], eax
@@ -133,6 +134,16 @@ P=[(0x111E31,b'\x18','Circuit incarca modelele din ENV in loc de MENV'),
 (0x145C5E,A(f"call {SY['place_']}",0x545c5e),'Mesajul de asezare e ignorat pentru semiremorci'),
 (0x16FE96,b'\x90\x90','Reparatia se plateste si in multiplayer'),
 (0x197750,pad(A(f"jmp {SY['panel']}",0x597750),8),'Panoul cu bani si comenzi merge si in multiplayer, fara pauza'),
+(0x1E17C7,pad(A(f"call {SY['pre_']}",0x5e17c7),8),'Meniurile (ESC, magazin) nu mai opresc lumea in multiplayer'),
+(0x1E1820,pad(A(f"call {SY['execs']}",0x5e1820),6),'Lumea se executa inaintea meniului'),
+(0x1B7D70,pad(A(f"jmp {SY['bg']}",0x5b7d70),7),'In spatele meniului se vede jocul in miscare, nu o poza'),
+(0x1E1A8C,pad(A(f"jmp {SY['pausek']}",0x5e1a8c),6),'Tasta Pause nu mai opreste jocul in multiplayer'),
+(0x1271C0,A(f"jmp {SY['movie']}",0x5271c0),'Filmuletele de la evenimente nu mai blocheaza jocul in multiplayer'),
+(0x1977E6,A(f"call {SY['f1']}",0x5977e6),'F1 fara pauza in multiplayer'),
+(0x10B850,pad(A('mov eax,[0x6cd454]; or al,byte ptr [0x68c27c]; ret',0x50b850),16),'Panourile F1-F3 se inchid cu aceeasi tasta sau cu ESC'),
+(0x1976B1,b'\xeb','F2 merge si in lumea deschisa'),
+(0x1976E0,b'\xeb','F2 fara calculul de clasament din curse'),
+(0x175082,b'\x90\x90','F2 arata panoul din campanie'),
 (0xE4D40,va,'Cod nou: semiremorci, panou (functie nefolosita)'),
 (BA-0x400000,vb,'Cod nou: marfa comuna, semiremorci ascunse (functie nefolosita)')]
 for i,(o,b,w) in enumerate(P):
@@ -191,7 +202,7 @@ from capstone import *
 md=Cs(CS_ARCH_X86,CS_MODE_32)
 for a in (0x46d8d9,0x46d9da,0x46d975): print('\n'.join(f'{i.address:x} {i.mnemonic} {i.op_str}' for i in list(md.disasm(bytes(d[a-0x400000:a-0x400000+30]),a))[:3]))
 sha=lambda b: hashlib.sha256(b).hexdigest().upper()
-json.dump(dict(version='v8',original_sha256=sha(O),patched_sha256=sha(bytes(d)),patches=L),open('king-of-the-road-mp/mod/patch.json','w'),indent=2)
+json.dump(dict(version='v9',original_sha256=sha(O),patched_sha256=sha(bytes(d)),patches=L),open('king-of-the-road-mp/mod/patch.json','w'),indent=2)
 open('t/expect.exe','wb').write(d); print('cave used',len(blob))
 
 def jump(start,regs,mem,stops):
@@ -267,3 +278,47 @@ for role in (0,1,2):
 for ret in (0x23000,0):
     u=cpu(); L=[]; u.mem_write(0x23000,b'\xff'*32); stubret(u,0x631d33,0,lambda uc,c,a:ret); stubret(u,0x5c2810,4,lambda uc,c,a:L.append((c,a[0]))); W(u,0x18000,'<4I',0x640000,11,1,33); u.reg_write(UC_X86_REG_ECX,0x24000); u.emu_start(0x5c2700,0x640000)
     print('reg',hex(u.reg_read(UC_X86_REG_EAX)),[hex(v) for v in R(u,0x23000,'<8I')],L,hex(u.reg_read(UC_X86_REG_ESP)))
+
+# ---- v9: bucla reala de cadru 0x5E17BF..0x5E1887 cu o lume, un meniu si un ecran false
+def frame(exe,mp,shot,wflags,order,n=3):
+    u=Uc(UC_ARCH_X86,UC_MODE_32); u.mem_map(0x400000,0x400000); u.mem_write(0x401000,exe[0x1000:0x24a000]); u.mem_map(0x10000,0x10000); u.mem_map(0x20000,0x20000)
+    app,wo,me,scr=0x20000,0x21000,0x22000,0x23000; log=[]
+    names={wo:'lume',me:'meniu',scr:'ecran',app:'app'}
+    for k,o in enumerate((app,wo,me,scr)):
+        W(u,o,'<I',0x30000+0x200*k)
+        for v in (0x30,0x3c,0xac): W(u,0x30000+0x200*k+v,'<I',0x31000+0x100*k+v)
+    seq={'lume-meniu':[scr,wo,me],'meniu-lume':[scr,me,wo]}[order]
+    W(u,app+0xf0,'<I',seq[0]); W(u,app+0xfc,'<I',scr); W(u,scr+0x10,'<I',3); W(u,wo+0x10,'<I',wflags); W(u,me+0x10,'<I',3); nxt=dict(zip(seq,seq[1:]+[0]))
+    W(u,0x695c00,'<I',wo); W(u,0x68c27c,'B',mp); W(u,0x6cd454,'<I',0x5555 if shot else 0); W(u,0x7206c8,'<I',0)
+    def cb(uc,a,sz,x):
+        e=uc.reg_read(UC_X86_REG_ESP); ret=R(uc,e,'<I')[0]; c=uc.reg_read(UC_X86_REG_ECX); r=0
+        if a==0x602ea0: pass
+        elif a==0x5d2730: r=nxt[c]
+        elif 0x31000<=a<0x32000:
+            v=a&0xff
+            if v==0x30: log.append(names[c])
+            if v==0xac: log.append('camera' if R(uc,wo+0x10,'<I')[0]&2 else 'fara-camera')
+        else: return
+        for g,val in ((UC_X86_REG_EAX,r),(UC_X86_REG_ECX,0xdead),(UC_X86_REG_EDX,0xbeef)): uc.reg_write(g,val)
+        uc.reg_write(UC_X86_REG_EIP,ret); uc.reg_write(UC_X86_REG_ESP,e+4)
+    u.hook_add(UC_HOOK_CODE,cb)
+    out=[]
+    for _ in range(n):
+        log.clear(); u.reg_write(UC_X86_REG_ESP,0x18000); u.reg_write(UC_X86_REG_ESI,app); u.emu_start(0x5e17bf,0x5e1887); out.append(list(log)); assert u.reg_read(UC_X86_REG_ESP)==0x18000 and u.reg_read(UC_X86_REG_ESI)==app
+    assert all(x==out[0] for x in out); return out[0],R(u,wo+0x10,'<I')[0]
+old=open("/mnt/user-data/uploads/Hard Truck 2/king.exe",'rb').read(); new=bytes(d)
+for o in ('lume-meniu','meniu-lume'):
+    print('original MP, meniu deschis',o,frame(old,1,1,0,o)); r=frame(new,1,1,0,o); print('v9       MP, meniu deschis',o,r); assert r==(['camera','lume','meniu'],0)
+    assert frame(new,0,1,0,o)==frame(old,0,1,0,o) and frame(new,1,0,3,o)==frame(old,1,0,3,o)
+print('single-player si joc fara meniu: identic cu originalul')
+def bgt(mp_run,shot,arg):
+    u=cpu(); W(u,0x77eaf0,'<I',mp_run); W(u,0x6cd454,'<I',shot); W(u,0x18000,'<5I',0x640000,1,0,0,arg); hit=[]
+    u.hook_add(UC_HOOK_CODE,lambda uc,a,sz,x:(hit.append(a),uc.emu_stop()) if a in(0x640000,0x5b7d77) else None); u.emu_start(0x5b7d70,0); return hex(hit[0]),u.reg_read(UC_X86_REG_EAX)==arg if hit[0]!=0x640000 else hex(u.reg_read(UC_X86_REG_ESP))
+print('fundal: meniu',bgt(1,0x555,0x555),'alta imagine',bgt(1,0x555,0x777),'fara meniu',bgt(0,0x555,0x555),'nul',bgt(1,0,0))
+def to(start,mp,ax,stops):
+    u=cpu(); W(u,0x68c27c,'B',mp); u.reg_write(UC_X86_REG_EAX,ax); W(u,0x18000,'<I',0x640000); hit=[]
+    u.hook_add(UC_HOOK_CODE,lambda uc,a,sz,x:(hit.append(a),uc.emu_stop()) if a in stops else None); u.emu_start(start,0); return hex(hit[0])
+print('Pause: SP',to(0x5e1a8c,0,0x13,(0x5e1a92,0x5e1ad7)),'MP',to(0x5e1a8c,1,0x13,(0x5e1a92,0x5e1ad7)),'alta tasta',to(0x5e1a8c,0,0x41,(0x5e1a92,0x5e1ad7)))
+print('film: SP',to(0x5271c0,0,0,(0x5271c5,0x640000)),'MP',to(0x5271c0,1,0,(0x5271c5,0x640000)),'F1: SP',to(0x5977e6,0,0,(0x50b860,0x5977eb)),'MP',to(0x5977e6,1,0,(0x50b860,0x5977eb)))
+u=cpu(); n=[]; stubret(u,0x5686a0,0,lambda uc,c,a:n.append(1)); u.reg_write(UC_X86_REG_EDI,0); W(u,0x20524,'<I',1); u.reg_write(UC_X86_REG_EAX,0x20000); u.emu_start(0x597750,0x59779e); print('F3 durata',R(u,0x6f2370,'<d')[0],n)
+'''nimic'''

@@ -1,5 +1,13 @@
 # Changelog
 
+## v9 (2026-12-23)
+- Meniurile nu mai opresc jocul în multiplayer. Cu meniul ESC deschis, lumea, traficul și rețeaua merg mai departe, iar în spate se vede jocul în mișcare, nu o poză.
+- F1, F2 și F3 deschid panourile fără pauză. Se închid cu aceeași tastă sau cu ESC. F2 era blocat în multiplayer.
+- Tasta Pause nu mai are efect în multiplayer.
+- Filmulețele de la evenimente nu mai pornesc în multiplayer, fiindcă opreau jocul.
+- În single-player pauza rămâne ca înainte.
+- Include v8. Verificat în emulator, netestat încă în joc.
+
 ## v8 (2026-12-23)
 - La pornire, aceeași marfă la aceleași porți pe toate calculatoarele, diferită de la o sesiune la alta. După ce cineva ia marfă sau expiră o comandă, înlocuitoarele pot diferi.
 - Fiecare jucător are propria copie a încărcăturii. Remorca celuilalt apare abia după ce a tras-o 16 m de la locul ei, ca să nu cadă peste a ta. Înlocuiește decalajul de 4 m din v7.

@@ -28,6 +28,7 @@ După un crash, pornește `download-log.bat` pe PC și `upload-log.bat` pe lapto
 | Harta campaniei în multiplayer | Merge din v6: mers fluid, coliziuni, damage |
 | Stabilitate | v7: peste 15 minute fără erori |
 | Aceeași marfă la amândoi, remorca celuilalt, bani pe F3 | v8, de testat |
+| Meniuri fără pauză | v9, de testat |
 | Camioane la vânzare în multiplayer | oprite temporar |
 | Marfă, magazine, economie comună | neverificat |
 

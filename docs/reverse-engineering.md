@@ -85,3 +85,9 @@ Loguri in folderul jocului: `aimsg.log`, `warn.log`, `ht2_gog.log`. De la v4, li
 - Panou informații: `[0x6CDBCC]+0x508`; 0x5686A0 îl arată temporar, fără pauză.
 - Taste (0x52F520, cod = VK): F3 = 0x25 panou, Tab = 0x23 hartă, T = 0x28 cuplare, plus numeric = 0x21, minus numeric = 0x22.
 - Poziții primite: 0x5C3E9F -> 0x5C2880; matricea are ID-ul netID + 1. Mesajul de așezare tip 5: 0x545C5E.
+
+## Bucla de cadru și pauza, din v9
+- 0x5E16F0 e bucla. Obiectele din lista `app+0xF0` se execută în ordine dacă au bitul 2 în +0x10 (vt+0x3C, apoi vt+0x30). App = 0x6956B0, focus la +0xF8, Pause la +0x14C.
+- Meniul ESC (0x510EF0) cheamă 0x50B880: scoate biții lumii (vt+0x20) și face o captură în `[0x6CD454]`. Cu lumea oprită nu mai rulează nici rețeaua (0x5C45E0, din vt+0x6C al lumii).
+- v9: la 0x5E17C7 și 0x5E1820, dacă e multiplayer și există captură, lumea se execută înaintea celorlalte obiecte. 0x5B7D70 nu mai desenează captura.
+- Panouri: F1 = +0x510, F2 = +0x504, F3 = +0x508 față de `[0x6CDBCC]`. Filmulețe: 0x5271C0.

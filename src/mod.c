@@ -31,3 +31,29 @@ __attribute__((used,cdecl)) void gen_(u32 a,u32 b){
   ((void(*)(u32,u32))0x41D430)(a,b);
   if(mp) for(i=0;i<57;i++) r[i]=sv[i];
 }
+
+/* ---- v9: meniurile nu mai opresc lumea in multiplayer ---- */
+#define WORLD (*(int**)0x695C00)
+#define SHOT  (*(void*volatile*)0x6CD454)     /* captura facuta la deschiderea unui meniu */
+#define RUN   (*(volatile int*)0x77EAF0)
+#define VT(o,off) (*(void(__attribute__((thiscall))**)(void*))(*(char**)(o)+(off)))
+/* inainte de cadru: daca un meniu a oprit lumea, o pornim la loc */
+__attribute__((used,thiscall)) void pre_(int*app){
+  int*w=WORLD; RUN=0;
+  if(MP && SHOT && w && !(w[4]&2)){ w[4]|=2; RUN=1; }
+  VT(app,0xAC)(app);
+}
+/* lumea se executa prima, apoi meniul se deseneaza peste ea */
+__attribute__((used,cdecl)) int exec_(int*app){
+  int*w=WORLD;
+  if(RUN && w){
+    VT(w,0x3C)(w); VT(w,0x30)(w);
+    w=WORLD; if(w && SHOT) w[4]&=~2;
+  }
+  return app[0x3C];
+}
+/* F3: panoul ramane pana la urmatoarea apasare */
+__attribute__((used,cdecl)) void f3_(void){
+  ((void(*)(void))0x5686A0)();
+  *(double*)0x6F2370=1e30;
+}
