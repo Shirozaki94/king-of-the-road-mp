@@ -123,3 +123,9 @@ Loguri in folderul jocului: `aimsg.log`, `warn.log`, `ht2_gog.log`. De la v4, li
 - Posturi: lista 0x6898D0..0x6898D4, fel la +0x24 (2 poliție, 1 mafie), mașina ocupantă la +0x7C, verificate de 0x42C470 (250-600 m de jucătorul local). Mașinile libere sunt alese de 0x45F0C0 / 0x45F6D0.
 - Buget de memorie pentru obiecte: lume+0x2C0+0x7D0. 0x5E3F10 încarcă dacă încape, 0x5E3FE0 descarcă și dă locul înapoi. Destructorul copiilor (0x5733E0) trece prin 0x5E48C0, care nu îl dădea.
 - Cod în 0x6268FE-0x626C04 (corecția pentru împărțirea greșită de pe primele Pentium, nefolosită).
+
+## Mașini blocate, din v14
+- `updateGhosts` (0x420FC0) rulează cam la 6 secunde. O mașină marcată cu bitul 0x20000 la nod +0x60 e ștearsă de bucla de la 0x42133F (0x446670).
+- Cârlig la 0x42129F. Tabel la 0x77EB20: 16 octeți pe mașină (x, y, momentul ultimei mișcări), index (număr - 100000) / 8. Limite: 0x66A2D8 (64 = 8 m la pătrat), 0x66A2DC (secunde).
+- Timpul AI: 0x401000 (double, secunde).
+- Bugetul de obiecte e ales la 0x571651-0x571681; nivelul cel mai mare e acum 0xBB8000.

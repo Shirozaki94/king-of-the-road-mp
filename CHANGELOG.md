@@ -1,5 +1,11 @@
 # Changelog
 
+## v14 (2026-12-23)
+- Mașinile din trafic care stau blocate peste 30-40 de secunde sunt șterse pe ambele calculatoare, iar jocul creează altele în altă parte. Așa dispar și grămezile de mașini tamponate care încetineau gazda.
+- Nu sunt șterse poliția, mafia, camioanele AI cu marfă și mașinile jucătorilor. Doar în multiplayer.
+- Spațiu dublu pentru obiecte (12 MB în loc de 6). Lângă plin, unele mașini nu mai apăreau pe un calculator.
+- Testat sub Wine: în 5 minute, cea mai lungă oprire normală în trafic a fost de 19 secunde. Ștergerea a fost verificată cu limita coborâtă la 5 secunde; cu 30 de secunde nu s-a blocat nicio mașină în timpul testelor. Trafic identic pe ambele timp de 3 minute și jumătate.
+
 ## v13 (2026-12-23)
 - Poliția e sincronizată: când unul dintre voi e urmărit, celălalt vede mașina de poliție cu girofarul pornit și aude sirena.
 - Claxonul se aude și la celălalt jucător, din direcția camionului, cât ții tasta apăsată. La fel claxoanele mașinilor AI. Tonul special cumpărat din joc se aude la celălalt ca un claxon obișnuit.
