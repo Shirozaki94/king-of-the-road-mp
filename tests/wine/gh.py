@@ -1,6 +1,6 @@
 import sys,time; sys.path.insert(0,'/home/claude/t/g')
 from tab import *
-I=insts('v12.exe'); prev={}
+I=insts('v13.exe'); prev={}
 t0=time.time()
 while time.time()-t0<float(sys.argv[1]):
     for k,m in I.items():

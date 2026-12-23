@@ -1,5 +1,13 @@
 # Changelog
 
+## v13 (2026-12-23)
+- Poliția e sincronizată: când unul dintre voi e urmărit, celălalt vede mașina de poliție cu girofarul pornit și aude sirena.
+- Claxonul se aude și la celălalt jucător, din direcția camionului, cât ții tasta apăsată. La fel claxoanele mașinilor AI. Tonul special cumpărat din joc se aude la celălalt ca un claxon obișnuit.
+- Reparat un bug vechi: după 1-2 minute, celălalt calculator nu mai primea mașini noi (trafic, poliție). Fiecare mașină dispărută rămânea socotită în bugetul de memorie, până nu mai încăpea niciuna.
+- Posturile de poliție și de mafie sunt ocupate de un singur calculator. Înainte, amândouă puteau pune câte o mașină în același loc sau puteau muta mașina celuilalt.
+- Limitare: o mașină de poliție îl urmărește doar pe jucătorul al cărui calculator o conduce. Când mergeți împreună, posturile sunt împărțite între voi, după drum.
+- Testat sub Wine, cu două instanțe: claxon în ambele sensuri; urmărire forțată din memorie, cu girofarul și sirena pornite și oprite pe celălalt calculator (verificat în starea jocului, nu pe ecran); trafic identic pe ambele timp de 3 minute și jumătate; 95 de secunde de taste la întâmplare. O urmărire pornită normal, prin depășirea vitezei, nu e testată.
+
 ## v12 (2026-12-23)
 - Mașinile din trafic nu mai trec una prin alta când jucătorii sunt aproape. Jocul le împărțea pe rând între calculatoare; acum rămân toate la cel care le creează, iar jucătorii aflați la sub 350 m împart același trafic.
 - Mașinile de pe calculatoare diferite se pot ciocni din nou. Fiecare calculator trimite cel mult 8 mesaje de ciocnire pe cadru, deci nu mai pot bloca jocul.

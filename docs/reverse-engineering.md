@@ -113,3 +113,13 @@ Loguri in folderul jocului: `aimsg.log`, `warn.log`, `ht2_gog.log`. De la v4, li
 - Nod jucător: +0x5C tip, +0x60 bit 0x100 = condus de altă stație, +0x138 poziția pe drum (3 double), +0x2D0 ID-ul stației.
 - Limita de mesaje de ciocnire: 0x5854AE, contor 0x77EFB8, resetat la fiecare cadru.
 - Tabele proprii la 0x66A200 (spațiu liber la sfârșitul .rdata).
+
+## Semnale și poliție, din v13
+- `_Vehicle`+0x51BC: girofarul și sirena. Desenarea (0x546270) pornește nodurile `CopLightKey` / `CopSirenKey` ale modelului (0x6D1478 / 0x6D147C + tip*0x5D0); nodul de sirenă conține sunetul. Pe calculatorul care conduce poliția, 0x4D2450 copiază acolo +0x55A4, scris de 0x4D12C0.
+- Starea urmăririi: vehiculul jucătorului local, +0x51D0 (1-19 urmărit). Sirena merge doar la sub 100 m de jucătorul local al acelui calculator.
+- Claxon: jucătorul la 0x539BB2 (tasta 0x15), mașinile AI la 0x4D62A0 (fizică +0x4070 bit 8). Sunetul: 0x5432E0; redare 3D: 0x5FCC60, de apelat la fiecare cadru.
+- Modul trimite la fiecare 4 cadre mesajul de vehicul tip 9 (scrie un câmp oarecare) în +0x51BC: 30 = claxon, 1030 = poliție. Receptorul scade 1 pe cadru, deci semnalul se stinge singur. Cârligul: 0x556180.
+- Pe copia primită, jucătorul AI (+0x509C) nu e valid, deci nu se poate afla de acolo dacă e poliție.
+- Posturi: lista 0x6898D0..0x6898D4, fel la +0x24 (2 poliție, 1 mafie), mașina ocupantă la +0x7C, verificate de 0x42C470 (250-600 m de jucătorul local). Mașinile libere sunt alese de 0x45F0C0 / 0x45F6D0.
+- Buget de memorie pentru obiecte: lume+0x2C0+0x7D0. 0x5E3F10 încarcă dacă încape, 0x5E3FE0 descarcă și dă locul înapoi. Destructorul copiilor (0x5733E0) trece prin 0x5E48C0, care nu îl dădea.
+- Cod în 0x6268FE-0x626C04 (corecția pentru împărțirea greșită de pe primele Pentium, nefolosită).

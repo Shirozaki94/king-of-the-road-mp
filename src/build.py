@@ -165,12 +165,24 @@ was(0x6db9d,'837e54017510')
 # raspunsuri la ciocniri: cel mult 8 pe cadru
 CN=0x77efb8; LM=TS+len(ts)
 lm=A(f'''inc dword ptr [{CN}]; cmp dword ptr [{CN}], 8; ja 0x58568f; jmp 0x58559a''',LM)
-RS=LM+len(lm); rs=A(f"mov dword ptr [{CN}], 0; jmp {SY['pre_']}",RS)
+RS=LM+len(lm); rs=A(f"inc dword ptr [0x77efbc]; mov dword ptr [{CN}], 0; jmp {SY['pre_']}",RS)
 was(0x1854ae,'0f85e6000000')
 was(0x213af,'a098c0680084c00f85b7030000')
 tr=ct+dr+sr+ts+lm+rs; print('liber',0x4e9b0e-TT-len(tr)); assert PR+len(pr)<=TT and TT+len(tr)<=0x4e9b0e,(hex(TT+len(tr)))
 was(0x11a1ea,'8b4c242c33c0'); was(0x11a29d,'8b8ee80200008b96ec020000'); was(0x11a42a,'83c00b'); was(0x11a440,'b90b000000'); was(0x119bf2,'8b0495584a6700'); was(0x119c3f,'8b048d844a6700'); was(0x119c94,'8b0c85844a6700')
-P=[(0x111E31,b'\x18','Circuit incarca modelele din ENV in loc de MENV'),
+# --- v13: girofaruri, sirena, claxon; posturile de politie si mafie impartite intre calculatoare (t/v13.c)
+S13={l.split()[2]:int(l.split()[0],16) for l in subprocess.check_output(['nm','t/v13.elf'],text=True).splitlines()}
+vc=open('t/v13.bin','rb').read(); vr=open('t/v13r.bin','rb').read(); assert S13['hsig']==0x6268fe and len(vc)<=774 and not any(O[0x26a2d0:0x26a2d0+len(vr)]) and RD+len(rd)<=0x66a2d0
+was(0x2268fe,'505351'); was(0x1e4966,'c70302000000'); was(0x156180,'83ec0c568bf1'); was(0x2bcf7,'3bc10f8530010000'); was(0x2be76,'3bd00f851c010000')
+FL=bytes.fromhex('8bd6c1ea02f6c201'); was(0x5f114,FL.hex()); was(0x5f724,FL.hex()); was(0x5f11e,'f7c600000800'); was(0x5f72e,'f7c600000800')
+P=[(0x2268FE,vc,'Cod nou: girofaruri, sirena si claxon trimise celuilalt; al cui e postul (functie nefolosita)'),(0x26A2D0,vr,'Constante pentru codul de mai sus'),
+(0x156180,pad(A(f"jmp {S13['hsig']}",0x556180),6),'La fiecare cadru, fiecare masina: trimite sau reda girofar, sirena, claxon'),
+(0x2BCF7,pad(A(f"jmp {S13['hp5']}",0x42bcf7),8),'Post de politie: il ocupa un singur calculator'),
+(0x2BE76,pad(A(f"jmp {S13['hp6']}",0x42be76),8),'Post de mafie: il ocupa un singur calculator'),
+(0x1E4966,pad(A(f"jmp {S13['href']}",0x5e4966),6),'Masina primita si apoi stearsa isi da inapoi locul din bugetul de memorie; altfel dupa 1-2 minute nu mai aparea nicio masina'),
+(0x5F11E,bytes.fromhex('f7c600010800'),'La post se trimite doar o masina de politie a acestui calculator'),
+(0x5F72E,bytes.fromhex('f7c600010800'),'La fel pentru mafie'),
+(0x111E31,b'\x18','Circuit incarca modelele din ENV in loc de MENV'),
 (0x112271,b'\x78','Circuit incarca datele AI din ENV in loc de MENV'),
 (0x171DD1,b'\x18','Terenul vine din ENV in loc de MTR'),
 (0x230A8,A(f"call {s1}",0x4230a8),'createNewPlayer (lumea deschisa) trece prin codul nou'),
@@ -281,7 +293,7 @@ from capstone import *
 md=Cs(CS_ARCH_X86,CS_MODE_32)
 for a in (0x46d8d9,0x46d9da,0x46d975): print('\n'.join(f'{i.address:x} {i.mnemonic} {i.op_str}' for i in list(md.disasm(bytes(d[a-0x400000:a-0x400000+30]),a))[:3]))
 sha=lambda b: hashlib.sha256(b).hexdigest().upper()
-json.dump(dict(version='v12',original_sha256=sha(O),patched_sha256=sha(bytes(d)),patches=L),open('king-of-the-road-mp/mod/patch.json','w'),indent=2)
+json.dump(dict(version='v13',original_sha256=sha(O),patched_sha256=sha(bytes(d)),patches=L),open('king-of-the-road-mp/mod/patch.json','w'),indent=2)
 open('t/expect.exe','wb').write(d); print('cave used',len(blob))
 
 def jump(start,regs,mem,stops):
