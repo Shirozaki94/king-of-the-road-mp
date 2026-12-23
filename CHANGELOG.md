@@ -1,5 +1,13 @@
 # Changelog
 
+## v16 (2026-12-24)
+- Când pleci în altă regiune și te întorci, vezi din nou camionul celuilalt și mașinile conduse de calculatorul lui. Până acum jocul le ștergea la plecare și nu le mai aducea niciodată.
+- Vehiculele de vânzare pot fi cumpărate de oricare dintre voi. Când unul stă lângă un vehicul (sub 15 m) și celălalt e mai departe, calculatorul celuilalt i-l predă.
+- Camionul dat la schimb poate fi cumpărat. În jocul original rămânea parcat, dar nu îl putea lua nimeni.
+- Șoferii de angajat rămân ai calculatorului care îi conduce.
+- Testat sub Wine: PC-ul schimbă camionul în parcare și pleacă, laptopul îl cumpără pe cel vechi și pleacă cu el; predare și în sens invers; copii descărcate forțat, care revin la locul lor; 4 minute de taste la întâmplare fără numere dublate; single-player pornit și condus.
+- Netestat: un drum condus de la o regiune la alta (descărcarea a fost provocată direct din memorie).
+
 ## v15 (2026-12-23)
 - Stația radio (F5) merge în multiplayer, fără să oprească lumea: vorbești cu vânzători și șoferi, ceri reparație, comanzi un camion.
 - Parcările au vehicule de vânzare și șoferi de angajat, pe ambele calculatoare. Num + cumpără sau angajează, ca în single-player. Pentru angajare trebuie licență, tot ca în single-player.

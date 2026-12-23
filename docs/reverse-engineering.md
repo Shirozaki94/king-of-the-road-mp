@@ -140,3 +140,10 @@ Loguri in folderul jocului: `aimsg.log`, `warn.log`, `ht2_gog.log`. De la v4, li
 - Poziția jucătorului de pe celălalt calculator (nod +0x138) nu era actualizată niciodată. Proprietarul trimite 2000 în câmpul de semnal al camionului lui, la 16 cadre; receptorul copiază poziția și ține numărul la 0x77EFF8, folosit de hartă la 0x529CC8.
 - Evenimente de drum: listă 0x68BB78..0x68BB7C (17), pornit la +0x1C, alese de 0x42B480. Gazda trimite index << 16 în același câmp, la 64 de cadre.
 - Generatorul de trafic (0x4213AF) nu găsește loc dacă jucătorul e lângă unele drumuri de serviciu; e așa și în original.
+
+## Regiuni și predarea vehiculelor, din v16
+- Regiuni: 0x5D8D70 / 0x5D90D0 descarcă toate vehiculele regiunii (0x5E40B0). 0x5D9160 le reîncarcă (0x5E4060), dar sare peste cele cu bitul 1 la intrare +8, adică exact copiile mașinilor celuilalt. Proprietarul le anunța o singură dată.
+- Modul reanunță pe rând mașinile proprii, una la 8 cadre, camionul jucătorului la 64: mesajul 0x384 cu 0x4B4F5452 la +0x90. Matricea e la vehicul +0x204. Cârlig la 0x5C50D2: dacă id-ul de rețea există deja (0x5C2840), mesajul e ignorat.
+- Predare: 0x384 cu 0x45564947 la +0x90 (tip, model, loc, cameră, regiune, matrice). Receptorul face vânzătorul cu 0x421B10, scrie structura, mută intrarea în regiune (0x5E4AD0) și o încarcă (0x4D8A80), apoi confirmă cu 0x21544F47. Proprietarul șterge abia la confirmare (0x446670). 0x4D9020 salvează starea vehiculelor în structuri.
+- Modelul vânzătorului: nod +0x204 -> {număr, model, ...}, index în 0x68BF38.
+- 0x441D40 dă prețul doar pentru vehicule cu loc de parcare (nod +0x78 != -1). Camionul dat la schimb are -1, deci nu se putea cumpăra. Cârlig la 0x56F4A1.

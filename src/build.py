@@ -185,6 +185,7 @@ f: xor eax, eax; ret''',0x425ca0); print('filtru',len(fl)); assert len(fl)<=0x60
 def rem(a,off,ins,back):  # sare peste jucatorii condusi de alt calculator
     return A(f'mov eax, dword ptr [esp+4]; {off}; jne go; ret; go: {ins}; jmp {back}',a)
 R1=0x6268fe
+S16={l.split()[2]:int(l.split()[0],16) for l in subprocess.check_output(['nm','t/v16.elf'],text=True).splitlines()}; v16=open('t/v16.bin','rb').read()
 r1=A(f'mov eax, dword ptr [esp+4]; cmp dword ptr [eax+0x70], -1; jne go; ret; go: sub esp, 0x20; mov ecx, dword ptr [0x68bbf8]; jmp 0x422309',R1); R2=R1+len(r1)
 r2=A(f'mov eax, dword ptr [esp+4]; test byte ptr [eax+0x61], 1; je go; ret; go: push esi; push edi; push 8; push 0x66b830; jmp 0x419bd9',R2); R3=R2+len(r2)
 r3=A(f'mov eax, dword ptr [esp+4]; test byte ptr [eax+0x61], 1; je go; ret; go: jmp 0x446c50',R3)
@@ -195,7 +196,10 @@ R6=R5+len(r5)  # camion nou in timpul jocului: motorul porneste (in MP astepta s
 r6=A('push dword ptr [esp+4]; call 0x5313f0; mov eax, dword ptr [esp+4]; mov eax, dword ptr [eax+0x5460]; test eax, eax; je e; mov byte ptr [eax+0x2700], 2; e: ret 4',R6)
 R7=R6+len(r6); RV=0x77eff8  # camionul jucatorului: marcat de proprietar; celalalt PC ii tine pozitia la zi (era inghetata la start)
 r7=A(f'''pushad; cmp byte ptr [0x68c27c], 0; je o; lea ebx, [ecx-0x10]; cmp dword ptr [ecx+0x174], 0; jne r
-mov eax, dword ptr [0x6d0fd8]; cmp ebx, dword ptr [eax+0x268]; jne o; mov eax, dword ptr [0x77efbc]; and eax, 15; cmp eax, 7; jne o; cmp dword ptr [0x77eff0], 0; jne o
+mov eax, dword ptr [0x6d0fd8]; cmp ebx, dword ptr [eax+0x268]; jne o
+mov eax, dword ptr [0x77efbc]; and eax, 7; cmp eax, 3; jne n; push ebx; call {S16['ann_']}; pop eax
+n: mov eax, dword ptr [0x77efbc]; and eax, 63; cmp eax, 13; jne g; push ebx; call {S16['give_']}; pop eax
+g: mov eax, dword ptr [0x77efbc]; and eax, 15; cmp eax, 7; jne o; cmp dword ptr [0x77eff0], 0; jne o
 push 2000; push ebx; call {S13['snd_']}; pop eax; pop eax; jmp o
 r: cmp dword ptr [ebx+0x51bc], 2000; jne o; mov dword ptr [ebx+0x51bc], 0
 mov eax, dword ptr [ebx+0x4b4]; cdq; mov ecx, 10; idiv ecx; sub eax, 100000; mov dword ptr [{RV}], eax
@@ -204,7 +208,9 @@ L: mov edi, dword ptr [edi]; cmp edi, esi; je o; cmp dword ptr [edi+0x5c], 1; jn
 fld dword ptr [ebx+0x228]; fstp qword ptr [edi+0x138]; fld dword ptr [ebx+0x22c]; fstp qword ptr [edi+0x140]; fld dword ptr [ebx+0x230]; fstp qword ptr [edi+0x148]; jmp L
 o: popad; jmp {S13['hsig']}''',R7); R8=R7+len(r7)
 r8=A(f'cmp dword ptr [esp+4], -1; jne e; cmp byte ptr [0x68c27c], 0; je e; cmp dword ptr [edx+0x5c], 1; jne e; mov eax, dword ptr [{RV}]; mov dword ptr [esp+4], eax; e: jmp 0x5e4980',R8)
-RR=r1+r2+r3+r4+r5+r6+r7+r8; print('liber R',0x626c04-R1-len(RR)); was(0x129cc8,A('call 0x5e4980',0x529cc8).hex()); was(0x16f5d7,A('call 0x5313f0',0x56f5d7).hex()); was(0x126f32,A('call 0x5313f0',0x526f32).hex()); assert R1+len(RR)<=0x626c04; was(0x5e0c2,'e8d9affbff'); was(0x22300,'83ec208b0df8bb6800'); was(0x19bd0,'56576a086830b86600'); was(0x21e4b,'e8004e0200'); was(0x2268fe,'505351')
+R9=R8+len(r8)  # masina reanuntata exista deja aici: nimic de facut
+r9=A(f'cmp esi, 0x384; jne c; mov eax, dword ptr [ebp+0x90]; cmp eax, 0x45564947; je q; cmp eax, 0x21544f47; je q; cmp eax, 0x4b4f5452; jne c; push dword ptr [ebp+0xa0]; lea ecx, [ebx+0x1f28]; call 0x5c2840; test eax, eax; jne 0x5c50c0; jmp c; q: push ebp; call {S16['recv_']}; pop eax; jmp 0x5c50c0; c: cmp esi, 0x384; jmp 0x5c50d8',R9); was(0x1c50d2,'81fe84030000')
+RR=r1+r2+r3+r4+r5+r6+r7+r8+r9; print('RR pana la',hex(R1+len(RR))); assert not any(O[0x26a300:0x26a300+len(v16)]) and 0x26a300+len(v16)<=0x26b000; print('liber R',0x626c04-R1-len(RR)); was(0x129cc8,A('call 0x5e4980',0x529cc8).hex()); was(0x16f5d7,A('call 0x5313f0',0x56f5d7).hex()); was(0x126f32,A('call 0x5313f0',0x526f32).hex()); assert R1+len(RR)<=0x626c04; was(0x5e0c2,'e8d9affbff'); was(0x22300,'83ec208b0df8bb6800'); was(0x19bd0,'56576a086830b86600'); was(0x21e4b,'e8004e0200'); was(0x2268fe,'505351')
 # --- v14: masina din trafic care sta pe loc peste 30 s (pe o raza de 8 m) e stearsa; jocul creeaza alta in alta parte
 K=0x66a2d8; assert not any(O[0x26a2d8:0x26a2e0]) and len(vr)<=8; SL=0x77eb20
 Q1,Q2,Q3,Q4=(0x4e4d40+346-85,0x51a2a2,0x4e98d4,0x4e9aef); Q1=max(Q1,LR+len(lr))
@@ -226,6 +232,9 @@ P=[(R1-0x400000,RR,'Cod nou: masinile de vanzare ale celuilalt calculator (funct
 (0x2B480,pad(A(f"jmp {S13['hgen']}",0x42b480),6),'Evenimentele de drum sunt alese doar de gazda'),
 (0x25CA0,fl,'Oponentii sunt alesi doar dintre soferii condusi de acest calculator'),
 (0x16F5D7,A(f'call {R6}',0x56f5d7),'Camion cumparat: motorul porneste'),(0x126F32,A(f'call {R6}',0x526f32),'Schimb de camion cu un angajat: motorul porneste'),
+(0x267,b'\x60','Sectiunea de constante poate contine si cod'),(0x26A300,v16,'Cod nou: masinile mele sunt reanuntate periodic'),
+(0x16F4A1,A(f"call {S16['buy_']}",0x56f4a1),'Camionul dat la schimb se poate cumpara'),
+(0x1C50D2,pad(A(f'jmp {R9}',0x5c50d2),6),'Masina reanuntata care exista deja: ignorata'),
 (0x5E0C2,A(f'call {R5}',0x45e0c2),'De angajat: doar soferi condusi de acest calculator'),
 (0x2129F,A(f'call {R4}',0x42129f),'Trafic: masinile blocate 30-40 s sunt sterse, iar jocul creeaza altele in alta parte'),
 (Q1-0x400000,q1,'Cod nou: masini blocate (1)'),(Q2-0x400000,q2,'Cod nou: masini blocate (2)'),(Q3-0x400000,q3,'Cod nou: masini blocate (3)'),(Q4-0x400000,q4,'Cod nou: masini blocate (4)'),(K-0x400000,struct.pack('<2f',64.0,30.0),'8 m la patrat, 30 s'),
@@ -352,7 +361,7 @@ from capstone import *
 md=Cs(CS_ARCH_X86,CS_MODE_32)
 for a in (0x46d8d9,0x46d9da,0x46d975): print('\n'.join(f'{i.address:x} {i.mnemonic} {i.op_str}' for i in list(md.disasm(bytes(d[a-0x400000:a-0x400000+30]),a))[:3]))
 sha=lambda b: hashlib.sha256(b).hexdigest().upper()
-json.dump(dict(version='v15',original_sha256=sha(O),patched_sha256=sha(bytes(d)),patches=L),open('king-of-the-road-mp/mod/patch.json','w'),indent=2)
+json.dump(dict(version='v16',original_sha256=sha(O),patched_sha256=sha(bytes(d)),patches=L),open('king-of-the-road-mp/mod/patch.json','w'),indent=2)
 open('t/expect.exe','wb').write(d); print('cave used',len(blob))
 
 def jump(start,regs,mem,stops):
