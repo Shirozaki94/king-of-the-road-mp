@@ -106,3 +106,10 @@ Loguri in folderul jocului: `aimsg.log`, `warn.log`, `ht2_gog.log`. De la v4, li
 - Meniul 0x519CC0 / 0x51A2D0: index la obiect +0x328 (11 mașini), culoare la +0x32C. Tabele: poze 0x674A2C, tipuri 0x674A58, date 0x674A84. Desenul: 0x51A290.
 - Camioane: tipuri 0x674B50 (`*_LORRY`), date 0x674AE4 (`DafR`...). Pozele lor (`m16\\*R1.msk`) sunt doar în `esc16.RES`, încărcat în joc, nu în meniu.
 - F2: maximum 10 rânduri; ultimul e rezervat jucătorului local. Tipul jucătorului: nod +0x5C (1 om, 2 AI, 8 trafic).
+
+## Trafic, din v12
+- 0x420FC0 `updateGhosts`, pe fiecare stație, pentru jucătorul ei: șterge mașinile depărtate, apoi (de la 0x4213AF) creează una prin 0x420DA0.
+- 0x46DB70 anunță un jucător AI nou și îl dă stației cu cele mai puține (0x46DBB3). Din v12, traficul rămâne la creator. NPC-urile cu comenzi sunt împărțite ca înainte.
+- Nod jucător: +0x5C tip, +0x60 bit 0x100 = condus de altă stație, +0x138 poziția pe drum (3 double), +0x2D0 ID-ul stației.
+- Limita de mesaje de ciocnire: 0x5854AE, contor 0x77EFB8, resetat la fiecare cadru.
+- Tabele proprii la 0x66A200 (spațiu liber la sfârșitul .rdata).

@@ -1,5 +1,11 @@
 # Changelog
 
+## v12 (2026-12-23)
+- Mașinile din trafic nu mai trec una prin alta când jucătorii sunt aproape. Jocul le împărțea pe rând între calculatoare; acum rămân toate la cel care le creează, iar jucătorii aflați la sub 350 m împart același trafic.
+- Mașinile de pe calculatoare diferite se pot ciocni din nou. Fiecare calculator trimite cel mult 8 mesaje de ciocnire pe cadru, deci nu mai pot bloca jocul.
+- Limitare: când doi jucători cu trafic separat se apropie, mașinile fiecăruia se pot suprapune o vreme.
+- Testat sub Wine: 8 minute cu jucătorii alături, fără mașini suprapuse la pornire; trafic separat la distanță; 2 minute și jumătate de condus la întâmplare. Într-o rulare, patru mașini AI s-au tamponat și au încetinit gazda; nu s-a repetat în celelalte.
+
 ## v11 (2026-12-23)
 - Meniul de multiplayer are și 9 camioane fără remorcă: DAF, GAZ, KAMAZ, Mercedes, Renault, Scania, Storm, Volvo, ZIL. Sunt marcate „CAMION” și încarcă marfă direct la poartă. Poza e a capului tractor de la aceeași marcă; în joc apare camionul adevărat.
 - F2: apar ambii jucători pe ambele calculatoare. Panoul are 10 rânduri, iar al doilea jucător nu mai încăpea; acum iese din listă ultimul concurent AI.
