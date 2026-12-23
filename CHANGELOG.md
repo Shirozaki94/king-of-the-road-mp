@@ -11,7 +11,7 @@
 - 124 de numere de mașini pe calculator în loc de 62. Cu parcările pline, limita veche era depășită, iar două mașini primeau același număr și jocul se oprea.
 - Testat sub Wine: conversație, reparație și comandă prin radio pe gazdă, cumpărare pe ambele, angajare pe client (cu licență pusă din memorie), claxon din camionul nou, evenimentul 5 pornit pe ambele, 4 minute de taste la întâmplare, single-player pornit și condus.
 - Netestat: mita la poliție și mafia prin radio, câștigarea unei licențe, schimbul de camion cu un angajat.
-- Problemă cunoscută, din jocul original: comenzile arată recompensă €0 și 0 t în multiplayer.
+- Un cap-tractor fără semiremorcă vede la porți €0 și 0 t. Cuplează întâi o semiremorcă (T) sau alege un camion marcat „CAMION”.
 
 ## v14 (2026-12-23)
 - Mașinile din trafic care stau blocate peste 30-40 de secunde sunt șterse pe ambele calculatoare, iar jocul creează altele în altă parte. Așa dispar și grămezile de mașini tamponate care încetineau gazda.
