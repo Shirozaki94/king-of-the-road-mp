@@ -49,7 +49,12 @@ Mesaje: 0x3DF jucator nou, 0x3E0 actualizare, 0x3E2 anunta serverul. Nu am gasit
 0x437600 `getPositionId(PlayerId)` da `Invalid id` cand nodul nu are semnatura 0x12345678 la +0x58.
 0x4D6470 `_SecondCar::run` il apeleaza la fiecare cadru fara sa verifice jucatorul (suspect, neconfirmat).
 
+Fizica (CarV) e la vehicul +0x5460. Constructorii 0x543B10 si 0x544050 o lasa 0; 0x5715F0 foloseste 0x544050 cand parametrul de creare +0xC este 2 (probabil vehicul primit prin retea, neconfirmat).
+0x5971F0 trece periodic prin toti jucatorii AI si le citeste combustibilul (CarV +0x3EF0).
+
 ## Crash-uri
+Crash-urile fara mesaj in `aimsg.log` sunt in Event Viewer; `upload-log.bat` le aduce in `events.xml`. Fault offset + 0x400000 = adresa.
+
 Loguri in folderul jocului: `aimsg.log`, `warn.log`, `ht2_gog.log`. De la v4, linia `TRACE` din `aimsg.log` contine adresele de intoarcere gasite pe stiva; primele sunt cele mai apropiate de eroare. Pot aparea si adrese vechi.
 
 ## De verificat
