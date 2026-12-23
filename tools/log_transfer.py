@@ -11,10 +11,11 @@ from io import BytesIO
 from ipaddress import IPv4Address
 from pathlib import Path
 from secrets import choice, token_bytes
-from socket import AF_INET, SOCK_DGRAM, SOCK_STREAM, create_connection, socket
+from socket import AF_INET, SO_BROADCAST, SOCK_DGRAM, SOCK_STREAM, SOL_SOCKET, create_connection, socket
 from struct import Struct
 from subprocess import DEVNULL, PIPE, SubprocessError, run
 import sys
+from threading import Event, Thread
 from time import monotonic, sleep, strftime
 from zipfile import ZIP_DEFLATED, BadZipFile, ZipFile
 
@@ -149,7 +150,38 @@ def lan_address() -> str:
         return probe.getsockname()[0]
 
 
-def upload(root: Path, wait: float = WAIT_SECONDS, port: int = PORT) -> int:
+def answer_search(key: bytes, port: int, stop: Event) -> None:
+    """PC: raspunde laptopului care il cauta, daca are acelasi cod."""
+    with socket(AF_INET, SOCK_DGRAM) as link:
+        try:
+            link.bind(("", port))
+        except OSError:
+            return
+        link.settimeout(0.5)
+        while not stop.is_set():
+            try:
+                data, peer = link.recvfrom(256)
+                if len(data) == 64 and compare_digest(data[32:], sign(key, b"find", data[:32])):
+                    link.sendto(sign(key, b"here", data[:32]), peer)
+            except OSError:
+                continue
+
+
+def search_pc(key: bytes, port: int, broadcast: str = "255.255.255.255") -> str | None:
+    """Laptop: gaseste PC-ul in reteaua locala, fara IP."""
+    nonce = token_bytes(32)
+    with socket(AF_INET, SOCK_DGRAM) as link:
+        try:
+            link.setsockopt(SOL_SOCKET, SO_BROADCAST, 1)
+            link.settimeout(1.5)
+            link.sendto(nonce + sign(key, b"find", nonce), (broadcast, port))
+            data, peer = link.recvfrom(256)
+        except OSError:
+            return None
+        return peer[0] if compare_digest(data, sign(key, b"here", nonce)) else None
+
+
+def upload(root: Path, wait: float = WAIT_SECONDS, port: int = PORT, broadcast: str = "255.255.255.255") -> int:
     game = find_game(root)
     if game is None:
         print("Nu gasesc jocul. Ruleaza intai actualizeaza-mod.bat.")
@@ -184,25 +216,37 @@ def upload(root: Path, wait: float = WAIT_SECONDS, port: int = PORT) -> int:
             print(WRONG)
             return 1
         except OSError:
-            pass
+            if found := search_pc(key, port, broadcast):
+                if found != host:
+                    print(f"PC-ul are alt IP acum: {found}")
+                host = found
+                continue
         sleep(min(2.0, max(0.0, deadline - monotonic())))
     print("PC-ul nu a raspuns. Verifica sa ruleze download-log.bat, IP-ul (cod-pc.txt) si firewall-ul.")
     return 1
 
 
 def download(root: Path, wait: float = WAIT_SECONDS, port: int = PORT, address: str | None = None) -> int:
+    stop = Event()
+    try:
+        return wait_for_logs(root, wait, port, address or lan_address(), stop)
+    finally:
+        stop.set()
+
+
+def wait_for_logs(root: Path, wait: float, port: int, address: str, stop: Event) -> int:
     memo = root / "cod-lan.txt"
     code = clean("".join(read_lines(memo)[:1]))
     if len(code) != 10:
         code = "".join(choice(LETTERS) for _ in range(10))
         memo.write_text(code + "\n", encoding="utf-8")
     key, folder = make_key(code), root / "logs" / "laptop"
-    address = address or lan_address()
     with socket(AF_INET, SOCK_STREAM) as server:
         server.bind((address, port))
         server.listen(1)
-        print(f"IP-ul PC-ului: {address}\nCodul:         {code[:5]}-{code[5:]}")
-        print("Pe laptop porneste upload-log.bat. Astept...", flush=True)
+        Thread(target=answer_search, args=(key, port, stop), daemon=True).start()
+        print("Pe laptop porneste upload-log.bat. Astept...")
+        print(f"(Doar daca laptopul le cere: IP {address}, cod {code[:5]}-{code[5:]})", flush=True)
         deadline = monotonic() + wait
         while (left := deadline - monotonic()) > 0:
             server.settimeout(left)
