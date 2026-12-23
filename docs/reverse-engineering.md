@@ -60,3 +60,11 @@ Loguri in folderul jocului: `aimsg.log`, `warn.log`, `ht2_gog.log`. De la v4, li
 ## De verificat
 - Traficul e acelasi pe ambele calculatoare?
 - Comenzile si economia (zona 0x56F6A0) verifica rolul de retea si pot fi blocate.
+
+## Numerele mașinilor (anmobj), din v6
+- Număr = clasă x 1000 + index. Clasa 100 = camioane și mașini, 101 = semiremorci, index sub 500.
+- Alocare: 0x4D782C (contor `[0x6F236C]`) + 0x5685E0 (următorul liber local). Contorul pornea de la `[0x695860]` x 8, semiremorcile de la 101000 pe orice stație.
+- 0x4D82B0 creează mașina primită prin rețea. Dacă numărul există deja, șterge întâi mașina locală.
+- v6 rescrie 0x5685E0: în multiplayer index % 8 = stația (`[0x68C280]`), pas 8, 62 de numere pe stație; peste limită trece la pas 1.
+- `_Vehicle` cu jucător invalid: `[jucător+0x58] != 0x12345678`. Testat la 0x4CF881 și 0x4D0E98.
+- killPlayer 0x446670 trimite evenimentul 7, care șterge mașina după număr (vrId), deci un număr greșit lasă mașini orfane.
