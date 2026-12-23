@@ -42,9 +42,9 @@ mov ebx, edx
 xor edi, edi
 cmp byte ptr [0x68c27c], 0
 je again
-and ebx, -8
+and ebx, -4
 mov eax, dword ptr [0x68c280]
-and eax, 7
+and eax, 3
 or ebx, eax
 again:
 cmp ebx, 496
@@ -63,9 +63,9 @@ push 1
 pop eax
 cmp byte ptr [0x68c27c], 0
 je step
-cmp edi, 61
+cmp edi, 123
 jge step
-mov al, 8
+mov al, 4
 step:
 add ebx, eax
 inc edi
@@ -170,31 +170,69 @@ was(0x1854ae,'0f85e6000000')
 was(0x213af,'a098c0680084c00f85b7030000')
 tr=ct+dr+sr+ts+lm+rs; print('liber',0x4e9b0e-TT-len(tr)); assert PR+len(pr)<=TT and TT+len(tr)<=0x4e9b0e,(hex(TT+len(tr)))
 was(0x11a1ea,'8b4c242c33c0'); was(0x11a29d,'8b8ee80200008b96ec020000'); was(0x11a42a,'83c00b'); was(0x11a440,'b90b000000'); was(0x119bf2,'8b0495584a6700'); was(0x119c3f,'8b048d844a6700'); was(0x119c94,'8b0c85844a6700')
-# --- v13: girofaruri, sirena, claxon; posturile de politie si mafie impartite intre calculatoare (t/v13.c)
-S13={l.split()[2]:int(l.split()[0],16) for l in subprocess.check_output(['nm','t/v13.elf'],text=True).splitlines()}
-vc=open('t/v13.bin','rb').read(); vr=open('t/v13r.bin','rb').read(); assert S13['hsig']==0x6268fe and len(vc)<=774 and not any(O[0x26a2d0:0x26a2d0+len(vr)]) and RD+len(rd)<=0x66a2d0
-was(0x2268fe,'505351'); was(0x1e4966,'c70302000000'); was(0x156180,'83ec0c568bf1'); was(0x2bcf7,'3bc10f8530010000'); was(0x2be76,'3bd00f851c010000')
+# --- v13: girofaruri, sirena, claxon; posturile de politie si mafie impartite intre calculatoare (t/v15.c)
+S13={l.split()[2]:int(l.split()[0],16) for l in subprocess.check_output(['nm','t/v15.elf'],text=True).splitlines()}
+vc=open('t/v15.bin','rb').read(); vr=open('t/v15r.bin','rb').read(); assert S13['hsig']==0x427ab4 and len(vc)<=0x427fbc-0x427ab4 and not any(O[0x26a2d0:0x26a2d0+len(vr)]) and RD+len(rd)<=0x66a2d0
+was(0x27ab0,'558bec83e4f8'); was(0x1e4966,'c70302000000'); was(0x156180,'83ec0c568bf1'); was(0x2bcf7,'3bc10f8530010000'); was(0x2be76,'3bd00f851c010000')
 FL=bytes.fromhex('8bd6c1ea02f6c201'); was(0x5f114,FL.hex()); was(0x5f724,FL.hex()); was(0x5f11e,'f7c600000800'); was(0x5f72e,'f7c600000800')
+# --- v15
+was(0x29c06,'') if 0 else None
+was(0x18cd2,'83c41c8bc6'); was(0x1978b0,'7513'); was(0x16f308,'0f8587030000'); was(0x129c06,'8b0dccdb6c00'); was(0x2b480,'558bec83e4f8')
+fl=A('''mov ecx, dword ptr [esp+4]; mov edx, dword ptr [ecx+0x1fc]; test edx, edx; je f; cmp byte ptr [ecx+0x1e8], 0; jne f; cmp dword ptr [ecx+0x54], 2; jne f; test byte ptr [ecx+0x59], 1; jne f
+mov eax, dword ptr [ecx+0x5c]; cmp eax, 5; je f; shr eax, 1; cmp eax, 0x80; je f
+mov eax, dword ptr [edx+4]; mov ecx, dword ptr [0x68bf38]; mov eax, dword ptr [ecx+eax*4]; cmp dword ptr [eax+0x20], 3; je f; mov al, 1; ret
+f: xor eax, eax; ret''',0x425ca0); print('filtru',len(fl)); assert len(fl)<=0x60
+def rem(a,off,ins,back):  # sare peste jucatorii condusi de alt calculator
+    return A(f'mov eax, dword ptr [esp+4]; {off}; jne go; ret; go: {ins}; jmp {back}',a)
+R1=0x6268fe
+r1=A(f'mov eax, dword ptr [esp+4]; cmp dword ptr [eax+0x70], -1; jne go; ret; go: sub esp, 0x20; mov ecx, dword ptr [0x68bbf8]; jmp 0x422309',R1); R2=R1+len(r1)
+r2=A(f'mov eax, dword ptr [esp+4]; test byte ptr [eax+0x61], 1; je go; ret; go: push esi; push edi; push 8; push 0x66b830; jmp 0x419bd9',R2); R3=R2+len(r2)
+r3=A(f'mov eax, dword ptr [esp+4]; test byte ptr [eax+0x61], 1; je go; ret; go: jmp 0x446c50',R3)
+R4=R3+len(r3)  # clientul: completeaza soferii de angajat, dintre soferii lui
+r4=A(f"pushad; cmp byte ptr [0x68c27c], 0; je o; cmp byte ptr [0x66e62a], 0; jne o; cmp dword ptr [0x68c0ac], 10; jge o; call 0x423bc0; o: popad; jmp {S13['hev']}",R4); R5=R4+len(r4)
+r5=A(f'mov eax, dword ptr [esp+4]; test byte ptr [eax+0x59], 1; je go; xor eax, eax; ret; go: jmp 0x4190a0',R5)
+R6=R5+len(r5)  # camion nou in timpul jocului: motorul porneste (in MP astepta semaforul de start)
+r6=A('push dword ptr [esp+4]; call 0x5313f0; mov eax, dword ptr [esp+4]; mov eax, dword ptr [eax+0x5460]; test eax, eax; je e; mov byte ptr [eax+0x2700], 2; e: ret 4',R6)
+R7=R6+len(r6); RV=0x77eff8  # camionul jucatorului: marcat de proprietar; celalalt PC ii tine pozitia la zi (era inghetata la start)
+r7=A(f'''pushad; cmp byte ptr [0x68c27c], 0; je o; lea ebx, [ecx-0x10]; cmp dword ptr [ecx+0x174], 0; jne r
+mov eax, dword ptr [0x6d0fd8]; cmp ebx, dword ptr [eax+0x268]; jne o; mov eax, dword ptr [0x77efbc]; and eax, 15; cmp eax, 7; jne o; cmp dword ptr [0x77eff0], 0; jne o
+push 2000; push ebx; call {S13['snd_']}; pop eax; pop eax; jmp o
+r: cmp dword ptr [ebx+0x51bc], 2000; jne o; mov dword ptr [ebx+0x51bc], 0
+mov eax, dword ptr [ebx+0x4b4]; cdq; mov ecx, 10; idiv ecx; sub eax, 100000; mov dword ptr [{RV}], eax
+mov esi, dword ptr [0x68a8f0]; mov edi, esi
+L: mov edi, dword ptr [edi]; cmp edi, esi; je o; cmp dword ptr [edi+0x5c], 1; jne L; test byte ptr [edi+0x61], 1; je L
+fld dword ptr [ebx+0x228]; fstp qword ptr [edi+0x138]; fld dword ptr [ebx+0x22c]; fstp qword ptr [edi+0x140]; fld dword ptr [ebx+0x230]; fstp qword ptr [edi+0x148]; jmp L
+o: popad; jmp {S13['hsig']}''',R7); R8=R7+len(r7)
+r8=A(f'cmp dword ptr [esp+4], -1; jne e; cmp byte ptr [0x68c27c], 0; je e; cmp dword ptr [edx+0x5c], 1; jne e; mov eax, dword ptr [{RV}]; mov dword ptr [esp+4], eax; e: jmp 0x5e4980',R8)
+RR=r1+r2+r3+r4+r5+r6+r7+r8; print('liber R',0x626c04-R1-len(RR)); was(0x129cc8,A('call 0x5e4980',0x529cc8).hex()); was(0x16f5d7,A('call 0x5313f0',0x56f5d7).hex()); was(0x126f32,A('call 0x5313f0',0x526f32).hex()); assert R1+len(RR)<=0x626c04; was(0x5e0c2,'e8d9affbff'); was(0x22300,'83ec208b0df8bb6800'); was(0x19bd0,'56576a086830b86600'); was(0x21e4b,'e8004e0200'); was(0x2268fe,'505351')
 # --- v14: masina din trafic care sta pe loc peste 30 s (pe o raza de 8 m) e stearsa; jocul creeaza alta in alta parte
 K=0x66a2d8; assert not any(O[0x26a2d8:0x26a2e0]) and len(vr)<=8; SL=0x77eb20
 Q1,Q2,Q3,Q4=(0x4e4d40+346-85,0x51a2a2,0x4e98d4,0x4e9aef); Q1=max(Q1,LR+len(lr))
 q1=A(f'''pushad; cmp byte ptr [0x68c27c], 0; je out; call 0x401000; mov esi, dword ptr [0x68a8f0]; mov edi, esi
 L: mov edi, dword ptr [edi]; cmp edi, esi; je fin; cmp dword ptr [edi+0x5c], 8; jne L; test byte ptr [edi+0x61], 1; jne L
-mov eax, dword ptr [edi+0x54]; sub eax, 100000; cmp eax, 500; jae L; shr eax, 3; shl eax, 4; lea ebx, [eax+{SL}]; jmp {Q2}
+mov eax, dword ptr [edi+0x54]; sub eax, 100000; cmp eax, 500; jae L; shr eax, 2; lea ebx, [eax*8+{SL}]; jmp {Q2}
 fin: fstp st(0)
 out: popad; mov al, byte ptr [0x68c098]; ret''',Q1)
 QL=Q1+q1.index(b'\x8b\x3f'); assert q1.count(b'\x8b\x3f')==1
-q4=A(f'fstp qword ptr [ebx+8]; fld qword ptr [edi+0x138]; fstp dword ptr [ebx]; fld qword ptr [edi+0x140]; fstp dword ptr [ebx+4]; jmp {QL}',Q4)
-q2=A(f'fld qword ptr [edi+0x138]; fsub dword ptr [ebx]; fmul st(0), st(0); fld qword ptr [edi+0x140]; fsub dword ptr [ebx+4]; fmul st(0), st(0); faddp st(1), st(0); fcomp dword ptr [{K}]; fnstsw ax; test ah, 0x41; fld st(0); jmp {Q3}',Q2)
-q3=A(f'je mv; fsub qword ptr [ebx+8]; fcomp dword ptr [{K+4}]; fnstsw ax; test ah, 0x41; jne {QL}; or byte ptr [edi+0x62], 2; jmp {QL}; mv: jmp {Q4}',Q3)
+q4=A(f'fstp dword ptr [ebx+4]; fld qword ptr [edi+0x138]; fistp word ptr [ebx]; fld qword ptr [edi+0x140]; fistp word ptr [ebx+2]; jmp {QL}',Q4)
+q2=A(f'fld qword ptr [edi+0x138]; fisub word ptr [ebx]; fmul st(0), st(0); fld qword ptr [edi+0x140]; fisub word ptr [ebx+2]; fmul st(0), st(0); faddp st(1), st(0); fcomp dword ptr [{K}]; fnstsw ax; test ah, 0x41; fld st(0); jmp {Q3}',Q2)
+q3=A(f'je mv; fsub dword ptr [ebx+4]; fcomp dword ptr [{K+4}]; fnstsw ax; test ah, 0x41; jne {QL}; or byte ptr [edi+0x62], 2; jmp {QL}; mv: jmp {Q4}',Q3)
 print('v14',len(q1),len(q2),len(q3),len(q4),hex(Q1))
 assert Q1+len(q1)<=0x4e4e9a and Q2+len(q2)<=0x51a2d0 and BA+len(vb)<=Q3 and Q3+len(q3)<=PR and Q4>=TT+len(tr) and Q4+len(q4)<=0x4e9b0e
 was(0x2129f,'a098c06800'); was(0x171681,'c783900a000000c05d00')
-P=[(0x2129F,A(f'call {Q1}',0x42129f),'Trafic: masinile blocate 30-40 s sunt sterse, iar jocul creeaza altele in alta parte'),
+P=[(R1-0x400000,RR,'Cod nou: masinile de vanzare ale celuilalt calculator (functie nefolosita)'),(0x22300,pad(A(f'jmp {R1}',0x422300),9),'Masina de vanzare a celuilalt: nu are loc de parcare aici, ignorata'),(0x19BD0,pad(A(f'jmp {R2}',0x419bd0),9),'La fel, la stergere'),(0x21E4B,A(f'call {R3}',0x421e4b),'La fel, la expirare'),
+(0x27AB0,b'\xc3\x90\x90\x90','Cursa pe circuit nu se mai organizeaza'),
+(0x129C06,pad(A(f"jmp {S13['hmap']}",0x529c06),6),'Harta: in multiplayer apar doar jucatorii si oponentii proprii'),
+(0x2B480,pad(A(f"jmp {S13['hgen']}",0x42b480),6),'Evenimentele de drum sunt alese doar de gazda'),
+(0x25CA0,fl,'Oponentii sunt alesi doar dintre soferii condusi de acest calculator'),
+(0x16F5D7,A(f'call {R6}',0x56f5d7),'Camion cumparat: motorul porneste'),(0x126F32,A(f'call {R6}',0x526f32),'Schimb de camion cu un angajat: motorul porneste'),
+(0x5E0C2,A(f'call {R5}',0x45e0c2),'De angajat: doar soferi condusi de acest calculator'),
+(0x2129F,A(f'call {R4}',0x42129f),'Trafic: masinile blocate 30-40 s sunt sterse, iar jocul creeaza altele in alta parte'),
 (Q1-0x400000,q1,'Cod nou: masini blocate (1)'),(Q2-0x400000,q2,'Cod nou: masini blocate (2)'),(Q3-0x400000,q3,'Cod nou: masini blocate (3)'),(Q4-0x400000,q4,'Cod nou: masini blocate (4)'),(K-0x400000,struct.pack('<2f',64.0,30.0),'8 m la patrat, 30 s'),
 (0x171687,struct.pack('<I',0xBB8000),'Buget dublu pentru obiecte: in multiplayer incap si masinile celuilalt'),
-(0x2268FE,vc,'Cod nou: girofaruri, sirena si claxon trimise celuilalt; al cui e postul (functie nefolosita)'),(0x26A2D0,vr,'Constante pentru codul de mai sus'),
-(0x156180,pad(A(f"jmp {S13['hsig']}",0x556180),6),'La fiecare cadru, fiecare masina: trimite sau reda girofar, sirena, claxon'),
+(0x27AB4,vc,'Cod nou: girofaruri, sirena, claxon, posturi, evenimente de drum, harta (in locul cursei pe circuit)'),(0x26A2D0,vr,'Constante pentru codul de mai sus'),
+(0x129CC8,A(f'call {R8}',0x529cc8),'Harta: celalalt jucator e desenat unde ii este camionul'),
+(0x156180,pad(A(f'jmp {R7}',0x556180),6),'La fiecare cadru, fiecare masina: trimite sau reda girofar, sirena, claxon'),
 (0x2BCF7,pad(A(f"jmp {S13['hp5']}",0x42bcf7),8),'Post de politie: il ocupa un singur calculator'),
 (0x2BE76,pad(A(f"jmp {S13['hp6']}",0x42be76),8),'Post de mafie: il ocupa un singur calculator'),
 (0x1E4966,pad(A(f"jmp {S13['href']}",0x5e4966),6),'Masina primita si apoi stearsa isi da inapoi locul din bugetul de memorie; altfel dupa 1-2 minute nu mai aparea nicio masina'),
@@ -204,7 +242,10 @@ P=[(0x2129F,A(f'call {Q1}',0x42129f),'Trafic: masinile blocate 30-40 s sunt ster
 (0x112271,b'\x78','Circuit incarca datele AI din ENV in loc de MENV'),
 (0x171DD1,b'\x18','Terenul vine din ENV in loc de MTR'),
 (0x230A8,A(f"call {s1}",0x4230a8),'createNewPlayer (lumea deschisa) trece prin codul nou'),
-(0x222C0,A(f"jmp {s2}",0x4222c0),'In multiplayer nu se mai creeaza DEALER-i (camioane la vanzare)'),
+(0x222C0,A(f"jmp {S13['hdl']}",0x4222c0),'Masini de vanzare in multiplayer, impartite intre calculatoare'),
+(0x18CD2,A(f"jmp {S13['hpk']}",0x418cd2),'Parcari: fiecare calculator isi foloseste locurile lui'),
+(0x1978B0,b'\x90\x90','F5 (statia radio) merge in multiplayer'),
+(0x16F308,b'\x90'*6,'Cumparat si angajat (Num +) in multiplayer'),
 (0x21CC3,A(f"call {s3}",0x421cc3),'DEALER primeste flagurile inainte sa fie anuntat in retea'),
 (0x6D8D9,A("jmp 0x46d975",0x46d8d9),'Jucator primit de doua ori: ignorat, nu crash'),
 (0x6D9DA,A("jmp 0x46db24",0x46d9da),'Actualizare pentru un jucator sters local: ignorata, nu crash'),
@@ -311,7 +352,7 @@ from capstone import *
 md=Cs(CS_ARCH_X86,CS_MODE_32)
 for a in (0x46d8d9,0x46d9da,0x46d975): print('\n'.join(f'{i.address:x} {i.mnemonic} {i.op_str}' for i in list(md.disasm(bytes(d[a-0x400000:a-0x400000+30]),a))[:3]))
 sha=lambda b: hashlib.sha256(b).hexdigest().upper()
-json.dump(dict(version='v14',original_sha256=sha(O),patched_sha256=sha(bytes(d)),patches=L),open('king-of-the-road-mp/mod/patch.json','w'),indent=2)
+json.dump(dict(version='v15',original_sha256=sha(O),patched_sha256=sha(bytes(d)),patches=L),open('king-of-the-road-mp/mod/patch.json','w'),indent=2)
 open('t/expect.exe','wb').write(d); print('cave used',len(blob))
 
 def jump(start,regs,mem,stops):

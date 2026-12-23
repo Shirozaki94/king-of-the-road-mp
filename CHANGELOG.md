@@ -1,5 +1,18 @@
 # Changelog
 
+## v15 (2026-12-23)
+- Stația radio (F5) merge în multiplayer, fără să oprească lumea: vorbești cu vânzători și șoferi, ceri reparație, comanzi un camion.
+- Parcările au vehicule de vânzare și șoferi de angajat, pe ambele calculatoare. Num + cumpără sau angajează, ca în single-player. Pentru angajare trebuie licență, tot ca în single-player.
+- Fiecare jucător poate cumpăra, angaja sau contacta doar vehiculele conduse de calculatorul lui. Parcările sunt împărțite pe locuri alternative.
+- Harta arată doar jucătorii, oponenții proprii și angajații proprii. Celălalt jucător apare unde îi este camionul; până acum poziția lui rămânea la locul de start, ceea ce încurca și împărțirea traficului și a posturilor de poliție.
+- Evenimentele de drum (căderi de pietre, inundații, lucrări) sunt alese de gazdă și pornesc și la celălalt.
+- Cursa pe circuit nu se mai organizează.
+- Camionul cumpărat pornește. În multiplayer jocul lăsa motorul oprit, așteptând un semafor de start deja trecut.
+- 124 de numere de mașini pe calculator în loc de 62. Cu parcările pline, limita veche era depășită, iar două mașini primeau același număr și jocul se oprea.
+- Testat sub Wine: conversație, reparație și comandă prin radio pe gazdă, cumpărare pe ambele, angajare pe client (cu licență pusă din memorie), claxon din camionul nou, evenimentul 5 pornit pe ambele, 4 minute de taste la întâmplare, single-player pornit și condus.
+- Netestat: mita la poliție și mafia prin radio, câștigarea unei licențe, schimbul de camion cu un angajat.
+- Problemă cunoscută, din jocul original: comenzile arată recompensă €0 și 0 t în multiplayer.
+
 ## v14 (2026-12-23)
 - Mașinile din trafic care stau blocate peste 30-40 de secunde sunt șterse pe ambele calculatoare, iar jocul creează altele în altă parte. Așa dispar și grămezile de mașini tamponate care încetineau gazda.
 - Nu sunt șterse poliția, mafia, camioanele AI cu marfă și mașinile jucătorilor. Doar în multiplayer.

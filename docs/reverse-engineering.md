@@ -65,7 +65,7 @@ Loguri in folderul jocului: `aimsg.log`, `warn.log`, `ht2_gog.log`. De la v4, li
 - Număr = clasă x 1000 + index. Clasa 100 = camioane și mașini, 101 = semiremorci, index sub 500.
 - Alocare: 0x4D782C (contor `[0x6F236C]`) + 0x5685E0 (următorul liber local). Contorul pornea de la `[0x695860]` x 8, semiremorcile de la 101000 pe orice stație.
 - 0x4D82B0 creează mașina primită prin rețea. Dacă numărul există deja, șterge întâi mașina locală.
-- v6 rescrie 0x5685E0: în multiplayer index % 8 = stația (`[0x68C280]`), pas 8, 62 de numere pe stație; peste limită trece la pas 1.
+- v6 rescrie 0x5685E0: în multiplayer index % 4 = stația (`[0x68C280]`), pas 4, 124 de numere pe stație (până la v14: pas 8, 62); peste limită trece la pas 1 și intră în numerele celuilalt.
 - `_Vehicle` cu jucător invalid: `[jucător+0x58] != 0x12345678`. Testat la 0x4CF881 și 0x4D0E98.
 - killPlayer 0x446670 trimite evenimentul 7, care șterge mașina după număr (vrId), deci un număr greșit lasă mașini orfane.
 
@@ -122,10 +122,21 @@ Loguri in folderul jocului: `aimsg.log`, `warn.log`, `ht2_gog.log`. De la v4, li
 - Pe copia primită, jucătorul AI (+0x509C) nu e valid, deci nu se poate afla de acolo dacă e poliție.
 - Posturi: lista 0x6898D0..0x6898D4, fel la +0x24 (2 poliție, 1 mafie), mașina ocupantă la +0x7C, verificate de 0x42C470 (250-600 m de jucătorul local). Mașinile libere sunt alese de 0x45F0C0 / 0x45F6D0.
 - Buget de memorie pentru obiecte: lume+0x2C0+0x7D0. 0x5E3F10 încarcă dacă încape, 0x5E3FE0 descarcă și dă locul înapoi. Destructorul copiilor (0x5733E0) trece prin 0x5E48C0, care nu îl dădea.
-- Cod în 0x6268FE-0x626C04 (corecția pentru împărțirea greșită de pe primele Pentium, nefolosită).
+- Codul semnalelor e din v15 la 0x427AB4 (în locul cursei pe circuit). 0x6268FE-0x626C04 (corecția pentru primele Pentium, nefolosită) ține bucățile din v15.
 
 ## Mașini blocate, din v14
 - `updateGhosts` (0x420FC0) rulează cam la 6 secunde. O mașină marcată cu bitul 0x20000 la nod +0x60 e ștearsă de bucla de la 0x42133F (0x446670).
-- Cârlig la 0x42129F. Tabel la 0x77EB20: 16 octeți pe mașină (x, y, momentul ultimei mișcări), index (număr - 100000) / 8. Limite: 0x66A2D8 (64 = 8 m la pătrat), 0x66A2DC (secunde).
+- Cârlig la 0x42129F. Tabel la 0x77EB20: din v15, 8 octeți pe mașină (x și y pe 16 biți, momentul ultimei mișcări ca float), index (număr - 100000) / 4. Limite: 0x66A2D8 (64 = 8 m la pătrat), 0x66A2DC (secunde).
 - Timpul AI: 0x401000 (double, secunde).
 - Bugetul de obiecte e ales la 0x571651-0x571681; nivelul cel mai mare e acum 0xBB8000.
+
+## Parcări, radio, cumpărare, din v15
+- Parcări: 0x68BBF8..0x68BBFC (30), locuri de 36 de octeți la +0x1C..+0x20. Cote vânzători: 0x68BE30 {fel, făcute, cotă, vândute} x 3. De angajat: 0x68C0AC / cotă 0x68C0B0. Alegerea locului: 0x418C80.
+- Nod vânzător: tip 9, stare 0x100. De angajat: tip 2, stare 0x101, flag 0x400. Nodurile celuilalt calculator au locul (+0x7C) -1 și numărul (+0x54) -1.
+- Șoferii de angajat sunt aleși o dată, la încărcare (0x423BC0); pe client atunci nu există încă șoferi, deci modul îi alege mai târziu.
+- F5 = acțiunea 0x1F, la 0x597895. Cumpărat/angajat: 0x56F2E0, 0x473910 (schimbă nodurile), 0x476C60 (licențe la nod +0x90..+0x94, ora expirării).
+- Vehiculul jucătorului: `[[0x6D0FD8]+0x268]`. `[0x6952A0]` rămâne la primul camion după cumpărare.
+- Motor: fizică +0x2700 (0 oprit, 2 pornit). Oprit, 0x53ABF0 ține frâna (+0x2716 = 1). 0x5313F0 îl lasă oprit în multiplayer până la semaforul de start.
+- Poziția jucătorului de pe celălalt calculator (nod +0x138) nu era actualizată niciodată. Proprietarul trimite 2000 în câmpul de semnal al camionului lui, la 16 cadre; receptorul copiază poziția și ține numărul la 0x77EFF8, folosit de hartă la 0x529CC8.
+- Evenimente de drum: listă 0x68BB78..0x68BB7C (17), pornit la +0x1C, alese de 0x42B480. Gazda trimite index << 16 în același câmp, la 64 de cadre.
+- Generatorul de trafic (0x4213AF) nu găsește loc dacă jucătorul e lângă unele drumuri de serviciu; e așa și în original.
