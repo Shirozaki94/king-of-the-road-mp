@@ -1,0 +1,269 @@
+import hashlib,json,struct
+from keystone import *
+from unicorn import *
+from unicorn.x86_const import *
+O=open("/mnt/user-data/uploads/Hard Truck 2/king.exe",'rb').read(); d=bytearray(O)
+ks=Ks(KS_ARCH_X86,KS_MODE_32); A=lambda s,a: bytes(ks.asm(s,a)[0])
+cave=0x649e7c; blob=struct.pack('<f',15.0)
+s1=cave+len(blob)
+blob+=A("call 0x46e040; push eax; fild dword ptr [esp]; fmul dword ptr [0x649e7c]; fadd qword ptr [0x68a900]; fstp qword ptr [0x68a900]; pop eax; mov dword ptr [esp+8], eax; imul eax, eax, 1000000; add dword ptr [0x68c0b8], eax; jmp 0x415840",s1)
+s2=cave+len(blob)
+blob+=A("cmp byte ptr [0x68c27c], 0",s2)
+c=cave+len(blob); blob+=A(f"jne {c+2+10+0}",c) if False else b''
+# if multiplayer: ret
+c=cave+len(blob); blob+=b'\x74\x01\xc3'          # je +1 ; ret
+c=cave+len(blob); blob+=A("push ebx; mov ebx, dword ptr [esp+0xc]; jmp 0x4222c5",c)
+s3=cave+len(blob)
+blob+=A("mov ecx, dword ptr [esp+4]; or dword ptr [ecx+0x58], 0x40; mov dword ptr [ecx+0x5c], 0x100; jmp 0x46db70",s3)
+diag=open('t/diag.bin','rb').read(); HE,HP=0x649ee0,0x649efa
+assert cave+len(blob)<=0x649ee0 and 0x649ee0+len(diag)<=0x64a000
+
+Z1,Z2=0x46d8de,0x46d9df   # cod original nefolosit dupa salturile de la 0x46D8D9 si 0x46D9DA
+z1=A('cmp dword ptr [esi+0x5460],0; je 0x597ab7; mov eax,[esi]; mov ecx,esi; jmp 0x597a3f',Z1)
+z2=A('mov eax,[eax+0x5460]; test eax,eax; je 0x4d8121; jmp 0x4d8106',Z2)
+z3a=Z2+len(z2)
+z3=A(f'mov esi,[eax+0x5460]; test esi,esi; je {Z2+8}; jmp 0x4d8241',z3a)
+Z=[(0x597a3b,A(f'jmp {Z1}',0x597a3b)),(0x4d8100,b'\xe9'+A(f'jmp {Z2}',0x4d8100)[1:]+b'\x90'),(0x4d823b,A(f'jmp {z3a}',0x4d823b)+b'\x90')]
+assert Z1+len(z1)<=0x46d903, hex(Z1+len(z1))
+assert z3a+len(z3)<=0x46da04, hex(z3a+len(z3))
+print('z3 end',hex(z3a+len(z3)))
+
+# --- v6: numere de masini separate pe statii
+AL=0x5685e0
+al_src='''
+push ebx; push esi; push edi
+mov esi, dword ptr [esp+0x10]
+mov eax, dword ptr [esi]
+cdq
+mov ecx, 1000
+idiv ecx
+sub dword ptr [esi], edx
+mov ebx, edx
+xor edi, edi
+cmp byte ptr [0x68c27c], 0
+je again
+and ebx, -8
+mov eax, dword ptr [0x68c280]
+and eax, 7
+or ebx, eax
+again:
+cmp ebx, 496
+jb inrange
+sub ebx, 496
+inrange:
+mov eax, dword ptr [esi]
+add eax, ebx
+push eax
+mov ecx, dword ptr [0x695c00]
+add ecx, 0x2c0
+call 0x5e4980
+test eax, eax
+je done
+push 1
+pop eax
+cmp byte ptr [0x68c27c], 0
+je step
+cmp edi, 61
+jge step
+mov al, 8
+step:
+add ebx, eax
+inc edi
+cmp edi, 600
+jl again
+push 0
+push 0x67a728
+call 0x5d2520
+add esp, 8
+done:
+add dword ptr [esi], ebx
+pop edi; pop esi; pop ebx
+ret
+'''
+al=A(al_src,AL); print('alocator',len(al),'din 144')
+assert len(al)<=0x90
+AL=(AL,al)
+G1=0x649fde
+g1=A('test byte ptr [edi],1; jne 0x4cfb2f; mov eax,[ebx+0x509c]; cmp dword ptr [eax+0x58],0x12345678; jne 0x4cfb2f; jmp 0x4cf88a',G1); assert G1+len(g1)<=0x64a000,len(g1)
+G2=0x4d0e98
+g2=A('mov edx,[esi+0x508c]; cmp word ptr [edx+0x58],0x5678; jne 0x4d0f0a; lea ecx,[esp+4]; push ecx; push edx; call 0x43fd20',G2); assert len(g2)==25,len(g2)
+assert O[0xd0e98:0xd0e9c].hex()=='8d4c2404' and O[0xd0eac]==0xe8 and O[0xcf881:0xcf88a].hex()=='f607010f85a5020000',O[0xcf881:0xcf88a].hex()
+assert not any(O[0x249fde:0x24a000])
+
+# --- v7/v8: semiremorci, marfa comuna, bani
+import subprocess
+SY={l.split()[2]:int(l.split()[0],16) for l in subprocess.check_output(['nm','t/v8.elf'],text=True).splitlines()}
+BA=int([l for l in subprocess.check_output(['objdump','-h','t/v8.elf'],text=True).splitlines() if ' .b ' in l][0].split()[3],16); assert 0x4e9677<=BA<0x4e9680
+va=open('t/v8a.bin','rb').read(); vb=open('t/v8b.bin','rb').read()
+assert SY['trl']==0x4e4d40 and 0x4e4d40+len(va)<=0x4e4e9a and BA+len(vb)<=0x4e9b0e
+def was(o,h): assert O[o:o+len(h)//2].hex()==h,(hex(o),O[o:o+len(h)//2].hex())
+was(0x17251a,'83b914050000010f8e5c010000'); was(0xd877c,'8b9424d40200006a00'); was(0x197750,'39b8240500007546'); was(0x34ac6,'e86589feff'); was(0x145c5e,'e8bdf9ffff'); was(0x1c3e9f,'e8dce9ffff'); was(0x16fe96,'754f')
+EN=0x5c2700
+en=A("""push esi; push edi; mov edi, ecx; push 0x20; call 0x631d33; mov esi, eax; xor eax, eax; add esp, 4; cmp esi, eax; je fin
+mov ecx, dword ptr [esp+0x10]; mov edx, dword ptr [esp+0x14]; mov dword ptr [esi+4], eax; mov dword ptr [esi+8], eax; mov dword ptr [esi+0x18], eax
+mov eax, dword ptr [esp+0xc]; mov dword ptr [esi+0x10], ecx; push esi; mov ecx, edi; mov dword ptr [esi], 0x650938; mov dword ptr [esi+0xc], eax; mov dword ptr [esi+0x14], edx; call 0x5c2810
+fin: mov eax, esi; pop edi; pop esi; ret 0xc""",EN); assert len(en)<=0x4d,len(en)
+def pad(b,n): assert len(b)<=n; return b+b'\x90'*(n-len(b))
+P=[(0x111E31,b'\x18','Circuit incarca modelele din ENV in loc de MENV'),
+(0x112271,b'\x78','Circuit incarca datele AI din ENV in loc de MENV'),
+(0x171DD1,b'\x18','Terenul vine din ENV in loc de MTR'),
+(0x230A8,A(f"call {s1}",0x4230a8),'createNewPlayer (lumea deschisa) trece prin codul nou'),
+(0x222C0,A(f"jmp {s2}",0x4222c0),'In multiplayer nu se mai creeaza DEALER-i (camioane la vanzare)'),
+(0x21CC3,A(f"call {s3}",0x421cc3),'DEALER primeste flagurile inainte sa fie anuntat in retea'),
+(0x6D8D9,A("jmp 0x46d975",0x46d8d9),'Jucator primit de doua ori: ignorat, nu crash'),
+(0x6D9DA,A("jmp 0x46db24",0x46d9da),'Actualizare pentru un jucator sters local: ignorata, nu crash'),
+(0x249E7C,blob,'Cod nou: nume unice, locuri de parcare separate, dealeri'),
+(0x1010,pad(A(f'jmp {HE}',0x401010),8),'La orice eroare AI, lantul de apeluri e scris in aimsg.log'),
+(0x37696,A(f'jmp {HP}',0x437696),'getPositionId fara jucator: foloseste pozitia jucatorului local in loc de crash'),
+(0x249EE0,diag,'Cod nou: jurnal de diagnostic'),
+(Z[0][0]-0x400000,Z[0][1],'Combustibil: sare peste vehiculele fara fizica locala (crash 0x4EAF00)'),
+(Z[1][0]-0x400000,Z[1][1],'Acelasi test, eveniment AI 0xF'),
+(Z[2][0]-0x400000,Z[2][1],'Acelasi test, eveniment AI 0x11'),
+(Z1-0x400000,z1,'Cod nou: test combustibil'),
+(Z2-0x400000,z2+z3,'Cod nou: teste evenimente AI'),
+(AL[0]-0x400000,pad(AL[1],0x8a),'Numere de masini separate pe calculatoare: nu isi mai suprascriu masinile'),
+(0xCF881,pad(A(f'jmp {G1}',0x4cf881),9),'Masina locala fara sofer AI valid: sare peste pasul care oprea jocul (Ai_main 15275)'),
+(G1-0x400000,g1,'Cod nou: test sofer AI'),
+(G2-0x400000,g2,'Acelasi test, celalalt loc (Ai_main 16719)'),
+(0xD877C,A(f"call {SY['low']}",0x4d877c)+b'\x90\x90\x6a\x02','Semiremorca primita: marcata ca atare si creata ascunsa sub drum'),
+(0x17251A,pad(A(f"jmp {SY['trl']}",0x57251a),13),'Semiremorca primita devine copie la distanta, nu una proprie anuntata inapoi la nesfarsit'),
+(0x34AC6,A(f"call {SY['gen_']}",0x434ac6),'Aceeasi marfa la aceleasi porti pe toate calculatoarele, alta la fiecare sesiune'),
+(0x1C2700,pad(en,0x4d),'Loc pentru pozitia de start a obiectelor primite'),
+(0x1C3E9F,A(f"call {SY['recv_']}",0x5c3e9f),'Semiremorca celuilalt apare abia dupa ce a fost mutata 16 m'),
+(0x145C5E,A(f"call {SY['place_']}",0x545c5e),'Mesajul de asezare e ignorat pentru semiremorci'),
+(0x16FE96,b'\x90\x90','Reparatia se plateste si in multiplayer'),
+(0x197750,pad(A(f"jmp {SY['panel']}",0x597750),8),'Panoul cu bani si comenzi merge si in multiplayer, fara pauza'),
+(0xE4D40,va,'Cod nou: semiremorci, panou (functie nefolosita)'),
+(BA-0x400000,vb,'Cod nou: marfa comuna, semiremorci ascunse (functie nefolosita)')]
+for i,(o,b,w) in enumerate(P):
+    for o2,b2,w2 in P[i+1:]: assert o+len(b)<=o2 or o2+len(b2)<=o,(w,w2)
+assert O[0x1010:0x1018].hex()=='8b4424208b4c241c' and O[0x37696:0x3769b].hex()=='68e4c46600' and not any(O[0x249ee0:0x249ee0+len(diag)])
+assert O[0x222c0:0x222c5].hex()=='538b5c240c' and O[0x21cc3]==0xe8
+assert struct.unpack('<i',O[0x21cc4:0x21cc8])[0]+0x421cc8==0x46db70
+assert not any(O[0x249e7c:0x249e7c+len(blob)])
+L=[]
+for o,b,w in P: L.append(dict(offset='%X'%o,old=O[o:o+len(b)].hex().upper(),new=b.hex().upper(),why=w)); d[o:o+len(b)]=b
+def mk():
+    u=Uc(UC_ARCH_X86,UC_MODE_32); u.mem_map(0x400000,0x400000); u.mem_write(0x401000,bytes(d[0x1000:0x24a000])); u.mem_map(0x10000,0x10000); return u
+W=lambda u,a,f,*v: u.mem_write(a,struct.pack(f,*v)); R=lambda u,a,f: struct.unpack(f,u.mem_read(a,struct.calcsize(f)))
+for mp,st in ((0,0),(1,0),(1,1)):
+    u=mk(); W(u,0x68c27c,'B',mp); W(u,0x68c280,'<I',st); W(u,0x68a900,'<3d',-3022.5,-4615.0,20.0); W(u,0x68c0b8,'<I',7)
+    u.reg_write(UC_X86_REG_ESP,0x18000); u.reg_write(UC_X86_REG_EBP,0); u.emu_start(0x42309f,0x415840)
+    e=u.reg_read(UC_X86_REG_ESP); print('spawn mp',mp,'st',st,[hex(R(u,e,'<I')[0])],R(u,e+4,'<3i'),R(u,0x68a900,'<3d'),'counter',R(u,0x68c0b8,'<I')[0])
+    # dealers
+    u=mk(); W(u,0x68c27c,'B',mp); W(u,0x18000,'<3I',0x20000000-0x1ff00000+0,0x11,0x22); W(u,0x18000,'<I',0x640000)
+    hit=[]; u.hook_add(UC_HOOK_CODE,lambda uc,a,s,x:(hit.append(a),uc.emu_stop()) if a in(0x640000,0x4222c5) else None)
+    u.reg_write(UC_X86_REG_ESP,0x18000); u.reg_write(UC_X86_REG_EBX,0x99); u.emu_start(0x4222c0,0)
+    print('  dealers ->',hex(hit[0]),'esp',hex(u.reg_read(UC_X86_REG_ESP)),'ebx',hex(u.reg_read(UC_X86_REG_EBX)))
+u=mk(); u.mem_write(0x17000,b'\0'*0x100); W(u,0x18000,'<I',0x17000); u.reg_write(UC_X86_REG_ESP,0x18000); u.emu_start(0x421cc3,0x46db70)
+print('dealer flags',[hex(v) for v in R(u,0x17058,'<2I')],'ret',hex(R(u,u.reg_read(UC_X86_REG_ESP),'<I')[0]))
+
+def crt(u,log):
+    def h(uc,a,sz,x):
+        e=uc.reg_read(UC_X86_REG_ESP); g=lambda k: R(uc,e+4*k,'<I')[0]; cs=lambda p: bytes(uc.mem_read(p,80)).split(b'\0')[0]
+        r=None
+        if a==0x61c356: r=0x1234
+        elif a==0x61c369: t=cs(g(2)).replace(b'%X',b'%X')%g(3); uc.mem_write(g(1),t+b'\0'); r=len(t)
+        elif a==0x61c2d7: log.append(cs(g(1)).decode()); r=1
+        elif a==0x61c25a: r=0
+        elif a==0x477c00: W(uc,g(1),'<I',NODE[0]); r=0
+        if r is not None:
+            uc.reg_write(UC_X86_REG_EAX,r); uc.reg_write(UC_X86_REG_ECX,0xdead); uc.reg_write(UC_X86_REG_EDX,0xbeef); uc.reg_write(UC_X86_REG_EIP,R(uc,e,'<I')[0]); uc.reg_write(UC_X86_REG_ESP,e+4)
+    u.hook_add(UC_HOOK_CODE,h)
+NODE=[0]
+def mk2():
+    u=mk(); u.mem_map(0,0x1000); W(u,4,'<I',0x18200); u.mem_write(0x17f00,b'\0'*0x400); W(u,0x18000+0x24,'<I',0x4d6552); W(u,0x18080,'<I',0x4d66ac); W(u,0x18090,'<I',0x412345); u.reg_write(UC_X86_REG_ESP,0x18000); return u
+for node in (0x500000,0x600000):
+    log=[]; NODE[0]=node; u=mk2(); W(u,0x68a8f0,'<I',0x600000); crt(u,log); hit=[]
+    u.hook_add(UC_HOOK_CODE,lambda uc,a,s,x:(hit.append(a),uc.emu_stop()) if a in(0x4376cf,0x43769b) else None)
+    u.emu_start(0x437696,0); print('pos ->',hex(hit[0]),'esi',hex(u.reg_read(UC_X86_REG_ESI)),'esp',hex(u.reg_read(UC_X86_REG_ESP)),'log',''.join(log))
+log=[]; u=mk2(); crt(u,log); W(u,0x1801c,'<2I',0x111,0x222); regs=(UC_X86_REG_EBX,UC_X86_REG_ESI,UC_X86_REG_EDI,UC_X86_REG_EBP)
+for i,r in enumerate(regs): u.reg_write(r,0x100+i)
+u.emu_start(0x401010,0x401018); print('err eax,ecx',hex(u.reg_read(UC_X86_REG_EAX)),hex(u.reg_read(UC_X86_REG_ECX)),'esp',hex(u.reg_read(UC_X86_REG_ESP)),[u.reg_read(r)==0x100+i for i,r in enumerate(regs)],''.join(log))
+W(u,0x77ea80,'<I',80); log.clear(); u.reg_write(UC_X86_REG_ESP,0x18000); u.emu_start(0x401010,0x401018); print('limit ok',log==[])
+def handler(start):
+    u=mk(); W(u,0x18404,'<I',0xabc); u.reg_write(UC_X86_REG_ESP,0x18000); 
+    end=0x18000+4+0x40c; W(u,end,'<I',0x640000)
+    try: u.emu_start(start,0x640000)
+    except UcError as ex: print('err',ex,hex(u.reg_read(UC_X86_REG_EIP)))
+    print('handler',hex(start),'eax',u.reg_read(UC_X86_REG_EAX),'eip',hex(u.reg_read(UC_X86_REG_EIP)),'esp',hex(u.reg_read(UC_X86_REG_ESP)))
+from capstone import *
+md=Cs(CS_ARCH_X86,CS_MODE_32)
+for a in (0x46d8d9,0x46d9da,0x46d975): print('\n'.join(f'{i.address:x} {i.mnemonic} {i.op_str}' for i in list(md.disasm(bytes(d[a-0x400000:a-0x400000+30]),a))[:3]))
+sha=lambda b: hashlib.sha256(b).hexdigest().upper()
+json.dump(dict(version='v8',original_sha256=sha(O),patched_sha256=sha(bytes(d)),patches=L),open('king-of-the-road-mp/mod/patch.json','w'),indent=2)
+open('t/expect.exe','wb').write(d); print('cave used',len(blob))
+
+def jump(start,regs,mem,stops):
+    u=mk(); u.mem_write(0x17000,b'\0'*0x100); u.reg_write(UC_X86_REG_ESP,0x18000); u.mem_map(0x20000,0x10000)
+    for r,v in regs.items(): u.reg_write(r,v)
+    for a,v in mem.items(): W(u,a,'<I',v)
+    hit=[]; u.hook_add(UC_HOOK_CODE,lambda uc,a,sz,x:(hit.append(a),uc.emu_stop()) if a in stops else None)
+    u.emu_start(start,0); return hex(hit[0]),{n:hex(u.reg_read(r)) for n,r in (('eax',UC_X86_REG_EAX),('ecx',UC_X86_REG_ECX),('esi',UC_X86_REG_ESI),('esp',UC_X86_REG_ESP))}
+for carv in (0,0x5555):
+    m={0x20000:0x64bbec,0x25460:carv}
+    print('fuel',hex(carv),jump(0x597a3b,{UC_X86_REG_ESI:0x20000},m,(0x597ab7,0x597a3f)))
+    print('ev F',hex(carv),jump(0x4d8100,{UC_X86_REG_EAX:0x20000},m,(0x4d8121,0x4d8106)))
+    print('ev 11',hex(carv),jump(0x4d823b,{UC_X86_REG_EAX:0x20000},m,(0x4d8121,0x4d8241)))
+print([hex(x['offset']and int(x['offset'],16)) for x in L])
+
+MG=0x12345678
+for fl,pl,mg in ((1,0x21000,MG),(0,0x21000,MG),(0,0x21000,0)):
+    print('g1',fl,hex(mg),jump(0x4cf881,{UC_X86_REG_EDI:0x22000,UC_X86_REG_EBX:0x20000},{0x22000:fl,0x2509c:pl,0x21058:mg},(0x4cfb2f,0x4cf88a)))
+for mg in (MG,0):
+    m={0x2508c:0x21000,0x21058:mg}; h=jump(0x4d0e98,{UC_X86_REG_ESI:0x20000},m,(0x43fd20,0x4d0f0a)); print('g2',hex(mg),h)
+u=mk(); u.mem_map(0x20000,0x10000); W(u,0x2508c,'<I',0x21000); W(u,0x21058,'<I',MG); u.reg_write(UC_X86_REG_ESI,0x20000); u.reg_write(UC_X86_REG_ESP,0x18000); u.emu_start(0x4d0e98,0x43fd20); e=u.reg_read(UC_X86_REG_ESP); print('g2 args',[hex(v) for v in R(u,e,'<3I')])
+
+for mode in (0,1,2):
+    for fl in (0,1,2): print('trailer mode',mode,'flag',fl,jump(0x57251a,{UC_X86_REG_ECX:0x20000,UC_X86_REG_EBP:0x24000},{0x20514:mode,0x2400c:fl},(0x572527,0x572683))[0])
+
+# ---- v8 teste
+import random
+def cpu():
+    u=mk(); u.mem_map(0x20000,0x20000); u.reg_write(UC_X86_REG_ESP,0x18000); return u
+def stubret(u,addr,npop,cb):
+    def h(uc,a,sz,x):
+        e=uc.reg_read(UC_X86_REG_ESP); args=R(uc,e+4,'<6I'); r=cb(uc,uc.reg_read(UC_X86_REG_ECX),args)
+        uc.reg_write(UC_X86_REG_EAX,(r or 0)&0xffffffff); uc.reg_write(UC_X86_REG_EIP,R(uc,e,'<I')[0]); uc.reg_write(UC_X86_REG_ESP,e+4+npop)
+    u.hook_add(UC_HOOK_CODE,h,begin=addr,end=addr)
+def gen(mp,ids,seed):
+    u=cpu(); W(u,0x68c27c,'B',mp); W(u,0x68c268,'<2I',0x20000,0x20000+12*len(ids))
+    for i,v in enumerate(ids): W(u,0x20000+12*i,'<3I',1,0,v)
+    random.seed(seed); st=[random.getrandbits(32) for _ in range(55)]+[seed%55,(seed+31)%55]; W(u,0x68a928,'<57I',*st)
+    out=[]
+    def g(uc,c,a): assert a[:2]==(0,0); out.append(R(uc,0x68a928,'<57I'))
+    stubret(u,0x41d430,0,g); W(u,0x18000,'<2I',0,0); u.emu_start(0x434ac6,0x434acb)
+    assert u.reg_read(UC_X86_REG_ESP)==0x18000 and list(R(u,0x68a928,'<57I'))==st
+    return out[0],tuple(st)
+a,_=gen(1,[0xA1B2C3D4,0x11223344],1); b,_=gen(1,[0x11223344,0xA1B2C3D4],99); c,_=gen(1,[0x11223344,0xA1B2C3D5],1); d0,s0=gen(0,[1,2],5)
+assert a==b and a!=c and d0==s0; print('gen: aceeasi stare pe ambele statii, alta in alta sesiune, neschimbat in single-player, stare refacuta')
+# secventa reala 0x4155E0 din starea data: uniforma?
+def draw(st,n,mod):
+    u=cpu(); W(u,0x68a928,'<57I',*st); o=[]
+    for _ in range(n):
+        u.reg_write(UC_X86_REG_ESP,0x18000); W(u,0x18000,'<2I',0x640000,mod); u.reg_write(UC_X86_REG_ECX,0x68a928); u.emu_start(0x4155e0,0x640000); o.append(u.reg_read(UC_X86_REG_EAX))
+    return o
+o=draw(a,2000,10); print('distributie 0-9',[o.count(k) for k in range(10)])
+def recv(mp,id_,type_,path):
+    u=cpu(); W(u,0x68c27c,'B',mp); ent=0x21000; W(u,ent,'<6I',0,0,0,id_,1,0); W(u,ent+0x18,'<2f',0,0); res=[]
+    stubret(u,0x5c2840,4,lambda uc,c,a:ent)
+    stubret(u,0x5c2880,16,lambda uc,c,a:res.append((c,a[0],a[1],a[3],round(R(uc,a[2]+0x2c,'<f')[0],3))) or 1)
+    for x,y,z in path:
+        W(u,0x22000,'<12f',1,0,0,0,1,0,0,0,1,x,y,z); u.reg_write(UC_X86_REG_ESP,0x18000); W(u,0x18000,'<4I',id_,type_,0x22000,0x30); u.reg_write(UC_X86_REG_ECX,0x20777)
+        for i,r in enumerate(regs): u.reg_write(r,0x700+i)
+        u.emu_start(0x5c3e9f,0x5c3ea4); assert u.reg_read(UC_X86_REG_ESP)==0x18010 and all(u.reg_read(r)==0x700+i for i,r in enumerate(regs)) and (u.reg_read(UC_X86_REG_FPSW)>>11&7)==0
+    assert all(r[:4]==(0x20777,id_,type_,0x30) for r in res); return [r[4] for r in res]
+P=[(-2812,-4600,22),(-2811,-4600,22),(-2800,-4600,22),(-2795,-4600,22),(-2812,-4600,22)]
+tr=(5*101009+500000)*2+1; ca=(5*100009+500000)*2+1
+print('recv semiremorca',recv(1,tr,1,P),'camion',recv(1,ca,1,P[:2]),'SP',recv(0,tr,1,P[:2]),'alt tip',recv(1,tr,3,P[:2]))
+assert recv(1,tr,1,P)==[14,14,14,22,22] and recv(1,ca,1,P[:2])==[22,22] and recv(0,tr,1,P[:2])==[22,22]
+u=cpu(); W(u,0x18000+0x2a4,'<12f',*range(12)); W(u,0x18000+0x2d4,'<I',777); u.emu_start(0x4d877c,0x4d8783); print('low: z',R(u,0x182a4,'<12f')[8:],'edx',u.reg_read(UC_X86_REG_EDX),'esp',hex(u.reg_read(UC_X86_REG_ESP)))
+assert R(u,0x182a4,'<12f')[11]==3 and u.reg_read(UC_X86_REG_EDX)==777
+for mp,anm in ((1,101001),(1,100001),(0,101001)):
+    u=cpu(); W(u,0x68c27c,'B',mp); W(u,0x20168,'<I',anm); n=[]; stubret(u,0x545620,4,lambda uc,c,a:n.append((c,a[0]))); W(u,0x18000,'<I',0x555); u.reg_write(UC_X86_REG_ECX,0x20000); u.emu_start(0x545c5e,0x545c63); print('place',mp,anm,n,hex(u.reg_read(UC_X86_REG_ESP))); assert (n==[])==(mp==1 and anm==101001) and u.reg_read(UC_X86_REG_ESP)==0x18004
+for role in (0,1,2):
+    u=cpu(); W(u,0x20524,'<I',role); n=[]; hit=[]; stubret(u,0x5686a0,0,lambda uc,c,a:n.append(1)); u.reg_write(UC_X86_REG_EAX,0x20000); u.reg_write(UC_X86_REG_EDI,0)
+    u.hook_add(UC_HOOK_CODE,lambda uc,a,sz,x:(hit.append(a),uc.emu_stop()) if a in(0x597758,0x59779e) else None); u.emu_start(0x597750,0); print('panou rol',role,hex(hit[0]),'afisat',n,hex(u.reg_read(UC_X86_REG_ESP)))
+for ret in (0x23000,0):
+    u=cpu(); L=[]; u.mem_write(0x23000,b'\xff'*32); stubret(u,0x631d33,0,lambda uc,c,a:ret); stubret(u,0x5c2810,4,lambda uc,c,a:L.append((c,a[0]))); W(u,0x18000,'<4I',0x640000,11,1,33); u.reg_write(UC_X86_REG_ECX,0x24000); u.emu_start(0x5c2700,0x640000)
+    print('reg',hex(u.reg_read(UC_X86_REG_EAX)),[hex(v) for v in R(u,0x23000,'<8I')],L,hex(u.reg_read(UC_X86_REG_ESP)))

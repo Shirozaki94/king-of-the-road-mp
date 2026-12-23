@@ -76,4 +76,12 @@ Loguri in folderul jocului: `aimsg.log`, `warn.log`, `ht2_gog.log`. De la v4, li
 - 0x4D8AC0: evenimentele încărcăturilor; 0x5712F0 creează semiremorca. Fiecare stație își generează propriile încărcături.
 - Cuplare: 0x55EBF0 / 0x55E710, cere vt[1] == 2 și fizică locală (+0x5460). Copiile la distanță au vt[1] == 0.
 - Poziție în afara limitei (~15000 pe axă): 0x58DEF0 oprește jocul și scrie detaliile în `warn.log`.
-- Cod nou în funcția nefolosită 0x4E4D40 (346 octeți, folosiți 93).
+- Cod nou în funcțiile nefolosite 0x4E4D40 (346 octeți) și 0x4E9677 (1175 octeți).
+
+## Marfă, bani, taste, din v8
+- 0x41D430 generează încărcăturile (`pos_hidden`, `pos_base`, `pos_road`); la pornire din 0x434AC6, apoi prin `updatePresents` la 7 secunde, minim 700 m de jucător.
+- Generator aleator: 0x68A928, 55 dword + doi indici (+0xDC, +0xE0), pas la 0x4155E0. v8 îl inițializează din XOR-ul ID-urilor stațiilor (`[0x68C268]`..`[0x68C26C]`, 12 octeți, ID la +8) doar pentru prima generare, apoi reface starea.
+- Bani: citire 0x43F840, scriere 0x43F8A0 (nod +0x88). Alimentare 0x56FB70, reparație 0x56FEB6 (sărită la 0x56FE96 dacă rolul nu e 0).
+- Panou informații: `[0x6CDBCC]+0x508`; 0x5686A0 îl arată temporar, fără pauză.
+- Taste (0x52F520, cod = VK): F3 = 0x25 panou, Tab = 0x23 hartă, T = 0x28 cuplare, plus numeric = 0x21, minus numeric = 0x22.
+- Poziții primite: 0x5C3E9F -> 0x5C2880; matricea are ID-ul netID + 1. Mesajul de așezare tip 5: 0x545C5E.

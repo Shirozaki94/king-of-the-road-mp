@@ -26,7 +26,8 @@ După un crash, pornește `download-log.bat` pe PC și `upload-log.bat` pe lapto
 |---|---|
 | Curse în LAN, joc original | merge |
 | Harta campaniei în multiplayer | Merge din v6: mers fluid, coliziuni, damage |
-| Semiremorci în multiplayer | v7, de testat |
+| Stabilitate | v7: peste 15 minute fără erori |
+| Aceeași marfă la amândoi, remorca celuilalt, bani pe F3 | v8, de testat |
 | Camioane la vânzare în multiplayer | oprite temporar |
 | Marfă, magazine, economie comună | neverificat |
 

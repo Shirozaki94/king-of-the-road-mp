@@ -1,10 +1,18 @@
 # Changelog
 
+## v8 (2026-12-23)
+- La pornire, aceeași marfă la aceleași porți pe toate calculatoarele, diferită de la o sesiune la alta. După ce cineva ia marfă sau expiră o comandă, înlocuitoarele pot diferi.
+- Fiecare jucător are propria copie a încărcăturii. Remorca celuilalt apare abia după ce a tras-o 16 m de la locul ei, ca să nu cadă peste a ta. Înlocuiește decalajul de 4 m din v7.
+- F3 arată banii și comenzile și în multiplayer, câteva secunde, fără pauză.
+- Reparațiile se plătesc și în multiplayer. Înainte jocul sărea peste plată; alimentarea se plătea deja.
+- Codul sursă al modului e în `src/`.
+- Verificat în emulator, netestat încă în joc.
+
 ## v7 (2026-12-23)
 - Reparat crash-ul de la semiremorci (`FATAL dynamic error`, `STrailerM` la poziția 15001, 517, 4753). Fiecare calculator credea că semiremorca primită e a lui, o recrea și o anunța înapoi, la nesfârșit, iar fiecare recreare o muta cu ~1 m. Acum semiremorca primită e o copie condusă de la distanță, la fel ca un camion.
 - Încărcăturile de la depozite sunt generate separat pe fiecare calculator și puteau apărea una în alta. Ale laptopului sunt acum decalate lateral cu 4 m.
 - Limitare: nu poți cupla semiremorca celuilalt jucător, doar pe ale tale.
-- Verificat în emulator, netestat încă în joc.
+- Testat în joc: peste 15 minute fără nicio eroare. Semafoarele sunt sincronizate. Marfa de la porți diferea între calculatoare, reparat în v8.
 
 ## v6 (2026-12-23)
 - Reparată cauza probabilă a crash-ului de la 1-2 secunde după ce jucătorii se văd. Ambele calculatoare dădeau aceleași numere unor mașini diferite (PC-ul de la 0, laptopul de la 8), iar o mașină primită prin rețea o ștergea pe cea locală cu același număr, inclusiv camionul jucătorului. Acum fiecare stație are numerele ei, la camioane și la semiremorci. Limită nouă: 62 de mașini simultan pe stație fără risc de suprapunere.
