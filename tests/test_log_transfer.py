@@ -1,0 +1,61 @@
+import contextlib, io, sys, tempfile, threading, time, unittest
+from pathlib import Path
+from unittest.mock import patch
+
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "tools"))
+import log_transfer as lt
+
+
+class Transfer(unittest.TestCase):
+    def setUp(self):
+        self.temp = tempfile.TemporaryDirectory()
+        base = Path(self.temp.name)
+        self.pc, self.laptop = base / "pc", base / "laptop"
+        self.pc.mkdir(), self.laptop.mkdir()
+        (self.laptop / "king.exe").write_bytes(b"x")
+        (self.laptop / "aimsg.log").write_bytes(b"eroare\r\n")
+        (self.pc / "cod-lan.txt").write_text("ABCDEFGHJK\n")
+
+    def tearDown(self):
+        self.temp.cleanup()
+
+    def run_both(self, answers, port, upload_first=False):
+        result = {}
+        def pc():
+            result["pc"] = lt.download(self.pc, 4, port, "127.0.0.1")
+        thread = threading.Thread(target=pc)
+        out = io.StringIO()
+        with contextlib.redirect_stdout(out), patch("builtins.input", side_effect=answers):
+            if upload_first:
+                threading.Timer(1, thread.start).start()
+            else:
+                thread.start(), time.sleep(0.3)
+            result["laptop"] = lt.upload(self.laptop, 4, port)
+            time.sleep(0.1), thread.join()
+        return result, out.getvalue()
+
+    def test_send_then_remembers_code(self):
+        result, _ = self.run_both(["127.0.0.1", "abcde-fghjk"], 47901)
+        self.assertEqual(result, {"pc": 0, "laptop": 0})
+        self.assertEqual((self.pc / "logs/laptop/aimsg.log").read_bytes(), b"eroare\r\n")
+        result, _ = self.run_both([], 47902, upload_first=True)
+        self.assertEqual(result, {"pc": 0, "laptop": 0})
+
+    def test_wrong_code_writes_nothing(self):
+        result, out = self.run_both(["127.0.0.1", "ZZZZZZZZZZ"], 47903)
+        self.assertEqual(result, {"pc": 1, "laptop": 1})
+        self.assertIn(lt.WRONG, out)
+        self.assertFalse((self.pc / "logs").exists())
+        self.assertFalse((self.laptop / "cod-pc.txt").exists())
+
+    def test_rejects_other_files(self):
+        from zipfile import ZipFile
+        memory = io.BytesIO()
+        with ZipFile(memory, "w") as archive:
+            archive.writestr("../rau.bat", "x")
+        with self.assertRaises(ValueError):
+            lt.unpack(memory.getvalue(), self.pc / "logs/laptop")
+
+
+if __name__ == "__main__":
+    unittest.main()

@@ -1,11 +1,17 @@
 # Changelog
 
+## v4 (2026-12-23)
+- `Invalid id PlayerId`, imediat după ce laptopul trece pe Ready: jocul cere poziția unui jucător care nu există. Acum folosește poziția jucătorului local în loc să se închidă. Cauza exactă încă nu e confirmată.
+- Nou: la orice eroare AI, `aimsg.log` primește o linie `TRACE` cu lanțul de apeluri.
+- Nou: `upload-log.bat` (laptop) și `download-log.bat` (PC) aduc logurile laptopului pe PC.
+- Verificat în emulator, netestat încă în joc.
+
 ## v3 (2026-12-23)
 - Reparat crash-ul `Internal error 9969` la încărcarea celui de-al doilea jucător. Fiecare calculator își crea propriii DEALER (camioane parcate la vânzare) și îi anunța incomplet în rețea.
 - În multiplayer nu mai apar camioane la vânzare, deocamdată. În single-player rămân.
 - Traficul creat pe fiecare calculator primește nume unice, ca să nu mai apară `Player already exist`.
 - Dacă o mașină există doar pe un calculator, mesajele despre ea sunt ignorate în loc să închidă jocul.
-- Verificat în emulator, netestat încă în joc.
+- Testat în joc: laptopul termină încărcarea și trece pe Ready; crash nou imediat după.
 
 ## v2 (2026-12-23)
 - Reparat crash-ul la conectarea celui de-al doilea jucător (`Player already exist $$$_LIVE_0_0`): fiecare calculator primește un nume intern unic.

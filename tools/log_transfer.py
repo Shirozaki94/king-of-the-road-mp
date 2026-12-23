@@ -1,0 +1,228 @@
+"""Trimite logurile laptopului la PC, prin retea (upload-log.bat pe laptop, download-log.bat pe PC).
+
+Fara cont si fara internet. PC-ul afiseaza un cod; laptopul il cere o singura data. Cele doua
+calculatoare isi dovedesc unul altuia ca au acelasi cod inainte sa trimita ceva.
+Ordinea in care le pornesti nu conteaza. Protocolul vine din hp2-be-the-cop-lan.
+"""
+
+from hashlib import scrypt, sha256
+from hmac import compare_digest, digest
+from io import BytesIO
+from ipaddress import IPv4Address
+from pathlib import Path
+from secrets import choice, token_bytes
+from socket import AF_INET, SOCK_DGRAM, SOCK_STREAM, create_connection, socket
+from struct import Struct
+import sys
+from time import monotonic, sleep, strftime
+from zipfile import ZIP_DEFLATED, BadZipFile, ZipFile
+
+PORT = 47853
+HELLO = b"KOTRLOG1"
+SIZE = Struct(">Q")
+MAC = 32
+LOGS = ("aimsg.log", "warn.log", "ht2_gog.log")
+NAMES = (*LOGS, "info.txt")
+MOST_BYTES = 32 * 1024 * 1024
+WAIT_SECONDS = 600
+LETTERS = "ABCDEFGHJKMNPQRSTUVWXYZ23456789"
+WRONG = "Codul difera. Sterge cod-pc.txt de pe laptop si scrie codul afisat pe PC."
+
+
+def make_key(code: str) -> bytes:
+    return scrypt(code.encode(), salt=HELLO, n=2 ** 14, r=8, p=1, dklen=32)
+
+
+def clean(code: str) -> str:
+    return "".join(letter for letter in code.upper() if letter in LETTERS)
+
+
+def sign(key: bytes, *parts: bytes) -> bytes:
+    return digest(key, b"".join(parts), "sha256")
+
+
+def receive(link, size: int) -> bytes:
+    data = bytearray()
+    while len(data) < size:
+        part = link.recv(min(size - len(data), 1 << 16))
+        if not part:
+            raise ConnectionError("legatura s-a intrerupt")
+        data += part
+    return bytes(data)
+
+
+def read_lines(path: Path) -> list[str]:
+    try:
+        return [line.strip() for line in path.read_text(encoding="utf-8-sig").splitlines() if line.strip()]
+    except OSError:
+        return []
+
+
+def find_game(root: Path) -> Path | None:
+    for place in (*map(Path, read_lines(root / "joc.txt")[:1]), root, root.parent):
+        if (place / "king.exe").is_file():
+            return place
+    return None
+
+
+def pack(game: Path) -> tuple[bytes, list[str]]:
+    exe = game / "king_mp_open.exe"
+    version = sha256(exe.read_bytes()).hexdigest() if exe.is_file() else "lipseste"
+    memory, names = BytesIO(), []
+    with ZipFile(memory, "w", ZIP_DEFLATED, strict_timestamps=False) as archive:
+        archive.writestr("info.txt", f"trimis {strftime('%Y-%m-%d %H:%M:%S')}\nking_mp_open.exe {version}\n")
+        for name in LOGS:
+            path = game / name
+            if path.is_file() and path.stat().st_size < MOST_BYTES // 4:
+                archive.write(path, name)
+                names.append(name)
+    return memory.getvalue(), names
+
+
+def unpack(blob: bytes, folder: Path) -> list[str]:
+    """Doar fisierele asteptate, doar in acest folder."""
+    folder.mkdir(parents=True, exist_ok=True)
+    with ZipFile(BytesIO(blob)) as archive:
+        entries = archive.infolist()
+        if any(entry.filename not in NAMES for entry in entries) or sum(e.file_size for e in entries) > MOST_BYTES:
+            raise ValueError("continut neasteptat")
+        for name in NAMES:
+            (folder / name).unlink(missing_ok=True)
+        for entry in entries:
+            (folder / entry.filename).write_bytes(archive.read(entry))
+        return [entry.filename for entry in entries]
+
+
+def give(link, key: bytes, blob: bytes) -> bool:
+    if receive(link, len(HELLO)) != HELLO:
+        raise ConnectionError("raspuns necunoscut")
+    theirs, ours = receive(link, 32), token_bytes(32)
+    link.sendall(ours + sign(key, b"give", theirs, ours))
+    if not compare_digest(receive(link, MAC), sign(key, b"take", theirs, ours)):
+        raise PermissionError
+    size = SIZE.pack(len(blob))
+    link.sendall(size + sign(key, b"logs", theirs, ours, size, blob) + blob)
+    return compare_digest(receive(link, MAC), sign(key, b"done", theirs, ours))
+
+
+def take(link, key: bytes, folder: Path) -> list[str]:
+    ours = token_bytes(32)
+    link.sendall(HELLO + ours)
+    theirs = receive(link, 32)
+    if not compare_digest(receive(link, MAC), sign(key, b"give", ours, theirs)):
+        link.sendall(bytes(MAC))
+        raise PermissionError
+    link.sendall(sign(key, b"take", ours, theirs))
+    size = receive(link, SIZE.size)
+    count, = SIZE.unpack(size)
+    if count > MOST_BYTES:
+        raise ValueError("prea mare")
+    mac = receive(link, MAC)
+    blob = receive(link, count)
+    if not compare_digest(mac, sign(key, b"logs", ours, theirs, size, blob)):
+        raise PermissionError
+    names = unpack(blob, folder)
+    link.sendall(sign(key, b"done", ours, theirs))
+    return names
+
+
+def lan_address() -> str:
+    """Adresa placii prin care PC-ul iese la router. Nu trimite nimic."""
+    with socket(AF_INET, SOCK_DGRAM) as probe:
+        probe.connect(("192.0.2.1", 1))
+        return probe.getsockname()[0]
+
+
+def upload(root: Path, wait: float = WAIT_SECONDS, port: int = PORT) -> int:
+    game = find_game(root)
+    if game is None:
+        print("Nu gasesc jocul. Ruleaza intai actualizeaza-mod.bat.")
+        return 1
+    memo = root / "cod-pc.txt"
+    saved = read_lines(memo)
+    if len(saved) < 2:
+        print("Prima data: porneste download-log.bat pe PC si scrie aici ce afiseaza.")
+        host = input("IP-ul PC-ului: ").strip()
+        code = clean(input("Codul: "))
+        try:
+            if not IPv4Address(host).is_private:
+                raise ValueError
+        except ValueError:
+            print("IP gresit. Trebuie sa arate ca 192.168.x.x.")
+            return 1
+    else:
+        host, code = saved[0], clean(saved[1])
+    key = make_key(code)
+    blob, names = pack(game)
+    print(f"Trimit {', '.join(names) or 'doar versiunea'} la {host}. Astept PC-ul...", flush=True)
+    deadline = monotonic() + wait
+    while monotonic() < deadline:
+        try:
+            with create_connection((host, port), timeout=5) as link:
+                link.settimeout(30)
+                if give(link, key, blob):
+                    memo.write_text(f"{host}\n{code}\n", encoding="utf-8")
+                    print("GATA. Logurile sunt pe PC.")
+                    return 0
+        except PermissionError:
+            print(WRONG)
+            return 1
+        except OSError:
+            pass
+        sleep(min(2.0, max(0.0, deadline - monotonic())))
+    print("PC-ul nu a raspuns. Verifica sa ruleze download-log.bat, IP-ul (cod-pc.txt) si firewall-ul.")
+    return 1
+
+
+def download(root: Path, wait: float = WAIT_SECONDS, port: int = PORT, address: str | None = None) -> int:
+    memo = root / "cod-lan.txt"
+    code = clean("".join(read_lines(memo)[:1]))
+    if len(code) != 10:
+        code = "".join(choice(LETTERS) for _ in range(10))
+        memo.write_text(code + "\n", encoding="utf-8")
+    key, folder = make_key(code), root / "logs" / "laptop"
+    address = address or lan_address()
+    with socket(AF_INET, SOCK_STREAM) as server:
+        server.bind((address, port))
+        server.listen(1)
+        print(f"IP-ul PC-ului: {address}\nCodul:         {code[:5]}-{code[5:]}")
+        print("Pe laptop porneste upload-log.bat. Astept...", flush=True)
+        deadline = monotonic() + wait
+        while (left := deadline - monotonic()) > 0:
+            server.settimeout(left)
+            try:
+                link, peer = server.accept()
+            except TimeoutError:
+                break
+            with link:
+                if not IPv4Address(peer[0]).is_private:
+                    continue
+                link.settimeout(30)
+                try:
+                    names = take(link, key, folder)
+                except PermissionError:
+                    print("Cod gresit de la", peer[0])
+                    continue
+                except (OSError, ValueError, BadZipFile) as error:
+                    print(f"Nu a mers: {error}. Mai astept.")
+                    continue
+            print(f"GATA. Am primit: {', '.join(names)}\nFolder: {folder}")
+            return 0
+    print("Nu a venit nimic de la laptop.")
+    return 1
+
+
+def main() -> int:
+    root = Path(__file__).resolve().parent.parent
+    try:
+        return upload(root) if sys.argv[1:] == ["upload"] else download(root)
+    except OSError as error:
+        print(f"EROARE: {error}")
+        return 1
+
+
+if __name__ == "__main__":
+    try:
+        raise SystemExit(main())
+    except (KeyboardInterrupt, EOFError):
+        raise SystemExit(1)

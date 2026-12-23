@@ -44,8 +44,13 @@ Contorul de nume e global, la 0x68C0B8, si porneste de la 0 pe fiecare statie.
 0x4222C0 creeaza dealerii, pe fiecare statie separat.
 Mesaje: 0x3DF jucator nou, 0x3E0 actualizare, 0x3E2 anunta serverul. Nu am gasit mesaj de stergere.
 
+## Vehicule
+`vrId / 1000`: 100 = vehicul condus local (0x4D0830), 101 = vehicul condus de cealalta statie (0x4D0A70), creat intentionat fara jucator AI.
+0x437600 `getPositionId(PlayerId)` da `Invalid id` cand nodul nu are semnatura 0x12345678 la +0x58.
+0x4D6470 `_SecondCar::run` il apeleaza la fiecare cadru fara sa verifice jucatorul (suspect, neconfirmat).
+
 ## Crash-uri
-Loguri in folderul jocului: `aimsg.log`, `warn.log`, `ht2_gog.log`.
+Loguri in folderul jocului: `aimsg.log`, `warn.log`, `ht2_gog.log`. De la v4, linia `TRACE` din `aimsg.log` contine adresele de intoarcere gasite pe stiva; primele sunt cele mai apropiate de eroare. Pot aparea si adrese vechi.
 
 ## De verificat
 - Traficul e acelasi pe ambele calculatoare?

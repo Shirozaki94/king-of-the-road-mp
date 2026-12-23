@@ -4,3 +4,7 @@ joc.txt
 *.log
 *.pl1
 *.zip
+cod-lan.txt
+cod-pc.txt
+logs/
+__pycache__/
