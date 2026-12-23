@@ -29,6 +29,7 @@ După un crash, pornește `download-log.bat` pe PC și `upload-log.bat` pe lapto
 | Stabilitate | v10: 7 minute de test automat fără blocaj |
 | Aceeași marfă la amândoi, remorca celuilalt, bani pe F3 | merge din v8 |
 | Meniuri fără pauză (ESC, F1, F2, F3) | merge din v10 |
+| Camioane fără remorcă în meniul de multiplayer | merge din v11 |
 | Încărcare la poartă | merge; camioanele cap-tractor au nevoie întâi de o semiremorcă (T, apoi Num +) |
 | Camioane la vânzare în multiplayer | oprite temporar |
 | Livrare și plată, magazine, economie comună | neverificat |

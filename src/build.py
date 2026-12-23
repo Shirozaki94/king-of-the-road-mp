@@ -117,6 +117,39 @@ mov eax, dword ptr [edi+0x4a4]; sub eax, 2000000; cmp eax, 5000; jae skip
 keep: jmp 0x590c37
 skip: jmp 0x590d40''',PR); assert PR+len(pr)<=0x4e9b0e
 was(0x190c23,'3bf70f84150100003bb7282500000f8409010000')
+# --- v11: camioane fara remorca in meniul de multiplayer (11 capete tractor + 9 camioane)
+def dw(a): return struct.unpack_from('<I',O,a-0x400000)[0]
+TT=0x4e9970; NT=20
+t_type=b''.join(struct.pack('<I',dw(0x674a58+4*i)) for i in range(11))+b''.join(struct.pack('<I',dw(0x674b50+4*i)) for i in range(9))
+t_tech=b''.join(struct.pack('<I',dw(0x674a84+4*i)) for i in range(11))+b''.join(struct.pack('<I',dw(0x674ae4+4*i)) for i in range(9))
+t_map=bytes(range(11))+bytes([6,11,7,1,8,4,12,3,5]); LB=b'CAMION\0'
+MA=TT+len(t_type)+len(t_tech); LA=MA+len(t_map); MK=0x77efc0
+CT=LA+len(LB)
+ct=A(f'''pushad; xor edi, edi
+lp: mov eax, dword ptr [0x674ae8]; cmp edi, 4; jb nm; mov eax, dword ptr [0x674ad8]
+nm: mov ecx, edi; and ecx, 3; push ecx; push eax; push 0x676354; push {MK+0x20}; call 0x61c369
+push {MK+0x20}; call 0x5eea00; add esp, 0x14; mov dword ptr [edi*4+{MK}], eax; inc edi; cmp edi, 8; jb lp
+popad; mov ecx, dword ptr [esp+0x30]; xor eax, eax; ret''',CT)
+DR=CT+len(ct)
+dr=A(f'''mov ecx, dword ptr [esi+0x2e8]; mov edx, dword ptr [esi+0x2ec]; movzx eax, byte ptr [ecx+{MA}]
+cmp eax, 11; jae alt; lea eax, [edx+eax*4]; mov ecx, dword ptr [esi+eax*4+0x134]; jmp go
+alt: lea eax, [edx+eax*4-44]; mov ecx, dword ptr [eax*4+{MK}]
+go: push -1; push ecx; push 0x86; push 0x168; push dword ptr [esi-0x34]; call 0x5b8030; add esp, 0x14
+cmp dword ptr [esi+0x2e8], 11; jb fin
+push 0; push 6; push {LA}; push dword ptr [0x6cdc84]; push 0x112; push 0x1a0; push dword ptr [esi-0x34]; call 0x5e97a0; add esp, 0x1c
+fin: pop esi; ret 4''',DR)
+SR=DR+len(dr)
+sr=A('cmp dword ptr [esp+0x10], 0; je e; dec dword ptr [esp+0x18]; jg 0x573ad5; e: jmp 0x573b5f',SR)
+LR=(0x4e4d40+len(va)+15)&~15
+lr=A('''mov eax, dword ptr [esp+0x1c]; cmp byte ptr [0x68c27c], 0; je out
+L: cmp eax, dword ptr [ebp+0x14]; jle out; mov ecx, eax
+F: dec ecx; js out; mov edx, dword ptr [esp+ecx*4+0xe0]; cmp dword ptr [edx+0x5c], 1; je F
+dec eax
+S: cmp ecx, eax; jge L; mov edx, dword ptr [esp+ecx*4+0xe4]; mov dword ptr [esp+ecx*4+0xe0], edx; inc ecx; jmp S
+out: mov dword ptr [esp+0x1c], eax; xor esi, esi; jmp 0x573b65''',LR); assert LR+len(lr)<=0x4e4e9a
+was(0x173b5f,'8b44241c33f6')
+tr=t_type+t_tech+t_map+LB+ct+dr+sr; print('liber',0x4e9b0e-TT-len(tr)); assert PR+len(pr)<=TT and TT+len(tr)<=0x4e9b0e,(hex(TT+len(tr)))
+was(0x11a1ea,'8b4c242c33c0'); was(0x11a29d,'8b8ee80200008b96ec020000'); was(0x11a42a,'83c00b'); was(0x11a440,'b90b000000'); was(0x119bf2,'8b0495584a6700'); was(0x119c3f,'8b048d844a6700'); was(0x119c94,'8b0c85844a6700')
 P=[(0x111E31,b'\x18','Circuit incarca modelele din ENV in loc de MENV'),
 (0x112271,b'\x78','Circuit incarca datele AI din ENV in loc de MENV'),
 (0x171DD1,b'\x18','Terenul vine din ENV in loc de MTR'),
@@ -156,10 +189,16 @@ P=[(0x111E31,b'\x18','Circuit incarca modelele din ENV in loc de MENV'),
 (0x1976B1,b'\xeb','F2 merge si in lumea deschisa'),
 (0x1976E0,b'\xeb','F2 fara calculul de clasament din curse'),
 (0x175082,b'\x90\x90','F2 arata panoul din campanie'),
-(0x173B15,b'\xeb\x33'+pad(A('dec dword ptr [esp+0x18]; jg 0x573ad5; jmp 0x573b5f',0x573b17),17),'F2: doi soferi cu acelasi punctaj nu mai blocheaza sortarea la nesfarsit'),
-(0x173B53,pad(A('cmp dword ptr [esp+0x10],0; jne 0x573b17; jmp 0x573b5f',0x573b53),12),'F2: numar limitat de treceri la sortare'),
+(0x173B53,pad(A(f'jmp {SR}',0x573b53),12),'F2: sortarea clasamentului se opreste sigur; la egalitate jucatorii umani sunt primii'),
 (0xE4D40,va,'Cod nou: semiremorci, panou (functie nefolosita)'),
 (0x190C23,pad(A(f'jmp {PR}',0x590c23),20),'Copiile de pe celalalt calculator se ciocnesc doar cu camionul tau: gata cu obiectele suprapuse care blocau fizica'),
+(0x11A1EA,pad(A(f'call {CT}',0x51a1ea),6),'Meniul de multiplayer: poze pentru camioane'),
+(0x11A29D,A(f'jmp {DR}',0x51a29d),'Meniul de multiplayer: desenul masinii alese'),
+(0x11A42C,b'\x14','20 de masini in loc de 11 (inapoi)'),(0x11A441,b'\x14','20 de masini in loc de 11 (inainte)'),
+(0x119BF5,struct.pack('<I',TT),'Tipul masinii alese'),(0x119C42,struct.pack('<I',TT+80),'Datele masinii alese'),(0x119C97,struct.pack('<I',TT+80),'Datele masinii alese (mesaj)'),
+(0x173B5F,pad(A(f'jmp {LR}',0x573b5f),6),'F2: cu mai mult de 10 concurenti, ies din lista ultimii AI, nu jucatorii'),
+(LR-0x400000,lr,'Cod nou: lista F2 (functie nefolosita)'),
+(TT-0x400000,tr,'Cod nou: 9 camioane fara remorca (functie nefolosita)'),
 (PR-0x400000,pr,'Cod nou: perechi de ciocnire (functie nefolosita)'),
 (BA-0x400000,vb,'Cod nou: marfa comuna, semiremorci ascunse (functie nefolosita)')]
 for i,(o,b,w) in enumerate(P):
@@ -218,7 +257,7 @@ from capstone import *
 md=Cs(CS_ARCH_X86,CS_MODE_32)
 for a in (0x46d8d9,0x46d9da,0x46d975): print('\n'.join(f'{i.address:x} {i.mnemonic} {i.op_str}' for i in list(md.disasm(bytes(d[a-0x400000:a-0x400000+30]),a))[:3]))
 sha=lambda b: hashlib.sha256(b).hexdigest().upper()
-json.dump(dict(version='v10',original_sha256=sha(O),patched_sha256=sha(bytes(d)),patches=L),open('king-of-the-road-mp/mod/patch.json','w'),indent=2)
+json.dump(dict(version='v11',original_sha256=sha(O),patched_sha256=sha(bytes(d)),patches=L),open('king-of-the-road-mp/mod/patch.json','w'),indent=2)
 open('t/expect.exe','wb').write(d); print('cave used',len(blob))
 
 def jump(start,regs,mem,stops):

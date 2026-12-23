@@ -1,5 +1,10 @@
 # Changelog
 
+## v11 (2026-12-23)
+- Meniul de multiplayer are și 9 camioane fără remorcă: DAF, GAZ, KAMAZ, Mercedes, Renault, Scania, Storm, Volvo, ZIL. Sunt marcate „CAMION” și încarcă marfă direct la poartă. Poza e a capului tractor de la aceeași marcă; în joc apare camionul adevărat.
+- F2: apar ambii jucători pe ambele calculatoare. Panoul are 10 rânduri, iar al doilea jucător nu mai încăpea; acum iese din listă ultimul concurent AI.
+- Testat sub Wine: toate cele 9 camioane pornesc și încarcă marfă, condus, F2, 4 minute de test automat. Livrarea și plata nu sunt testate.
+
 ## v10 (2026-12-23)
 - Reparat blocajul de la F2. Sortarea clasamentului intra în buclă infinită când doi jucători umani aveau același punctaj. În campania originală e un singur om, deci nu se vedea.
 - Reparat un al doilea blocaj, găsit la testare: obiectele create la fel pe ambele calculatoare (remorci, tomberoane, trafic) se suprapuneau cu copiile celuilalt și se ciocneau la nesfârșit. Copiile de pe celălalt calculator se ciocnesc acum doar cu camionul tău.

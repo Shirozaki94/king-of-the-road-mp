@@ -101,3 +101,8 @@ Loguri in folderul jocului: `aimsg.log`, `warn.log`, `ht2_gog.log`. De la v4, li
 - Trimiterea DirectPlay: SendEx cu 0x601 (garantat, asincron), circa 3 mesaje pe cadru. Receptorul 0x5C45E0 golește coada în fiecare cadru.
 - Copia unei remorci stă la ~1,1 m de original.
 - Mediul de test cu două instanțe: `tests/wine`.
+
+## Alegerea mașinii și clasamentul, din v11
+- Meniul 0x519CC0 / 0x51A2D0: index la obiect +0x328 (11 mașini), culoare la +0x32C. Tabele: poze 0x674A2C, tipuri 0x674A58, date 0x674A84. Desenul: 0x51A290.
+- Camioane: tipuri 0x674B50 (`*_LORRY`), date 0x674AE4 (`DafR`...). Pozele lor (`m16\\*R1.msk`) sunt doar în `esc16.RES`, încărcat în joc, nu în meniu.
+- F2: maximum 10 rânduri; ultimul e rezervat jucătorului local. Tipul jucătorului: nod +0x5C (1 om, 2 AI, 8 trafic).
