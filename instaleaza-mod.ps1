@@ -60,6 +60,12 @@ try {
     else { $link.TargetPath = $out; $link.WorkingDirectory = $game }
     $link.IconLocation = "$out,0"
     $link.Save()
+    $ports = Join-Path $root 'porturi.bat'
+    if (Test-Path -LiteralPath $ports) {
+        $link = (New-Object -ComObject WScript.Shell).CreateShortcut((Join-Path ([Environment]::GetFolderPath('Desktop')) 'Hard Truck 2 MP - porturi.lnk'))
+        $link.TargetPath = $ports; $link.WorkingDirectory = $root
+        $link.Save()
+    }
 } catch { Write-Host "Fara scurtatura. Porneste direct: $out" }
 Write-Host "GATA. Versiunea modului: $($patch.version)" -ForegroundColor Green
 Write-Host 'Pe PC si pe laptop trebuie sa apara aceeasi versiune.'
