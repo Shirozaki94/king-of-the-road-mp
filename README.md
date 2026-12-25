@@ -17,7 +17,7 @@ După prima instalare folosește doar `joaca.bat` sau scurtătura **Hard Truck 2
 Trimite-i doar `Hard-Truck-2-MP-prieten.bat`. Prima dată instalează modul în `%LOCALAPPDATA%\HardTruck2MP`, apoi pornește jocul; are nevoie de Windows 10 sau 11 și de jocul de pe GOG. La ieșire, logurile lui rămân pe Desktop, în `loguri-hard-truck.zip`.
 
 ## Joc
-Windows trebuie să aibă DirectPlay activat (Windows Features → Legacy Components).
+Din v18 nu mai e nevoie de DirectPlay. Doi jucători; doar gazda are nevoie de portul 47624 TCP.
 
 În meniul MULTIPLAYER, prima poziție (**CONTINUA**) îți dă ultimul vehicul și banii. Orice alt vehicul începe un joc nou. **G** îi dă colegului de lângă tine €1000.
 
@@ -27,7 +27,7 @@ Windows trebuie să aibă DirectPlay activat (Windows Features → Legacy Compon
 Joacă numai în LAN sau VPN, cu oameni de încredere: jocul acceptă pachetele de rețea fără să le verifice.
 
 ## Prin internet, fără VPN
-`porturi.bat`, pe ambele calculatoare, deschide 47624 și 2300-2400 (TCP și UDP) în firewall-ul Windows și, prin UPnP, în router. Spune și dacă nu ai IP public. După joc, rulează-l din nou și alege 2. Netestat pe Windows și cu un router real; Radmin VPN rămâne varianta recomandată.
+`porturi.bat`, doar la gazdă, deschide 47624 TCP în firewall-ul Windows și, prin UPnP, în router. Spune și dacă nu ai IP public. După joc, rulează-l din nou și alege 2. Radmin VPN rămâne varianta recomandată.
 
 ## Loguri de pe celălalt calculator
 După un crash, pornește `download-log.bat` pe PC și `upload-log.bat` pe laptop, în orice ordine. Prima dată, laptopul cere IP-ul și codul afișate pe PC, apoi le ține minte și găsește singur PC-ul, chiar dacă IP-ul se schimbă. Logurile ajung în `logs\laptop`, împreună cu crash-urile jocului din Windows Event Viewer (`events.xml`, doar cele pentru `king.exe` și `king_mp_open.exe`). Ai nevoie de Python 3.10 sau mai nou pe ambele.

@@ -303,3 +303,4 @@ NK void s_map1(void){ __asm__("call lay1_; movl 0x228(%esp),%eax; jmp 0x52a1c1")
 
 /* JOIN: jocul cauta gazda o singura data si renunta dupa 10 s. Acum cauta din nou la 2 s, timp de 60 s. */
 USED const double jmax_=60000.0, jpas_=2000.0;
+#include "net.c"

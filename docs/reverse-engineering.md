@@ -181,3 +181,9 @@ Loguri in folderul jocului: `aimsg.log`, `warn.log`, `ht2_gog.log`. De la v4, li
 ## Căutarea gazdei, din v17.5
 - 0x518F40 (stare 2, client): limita totală de la 0x518F7B, apoi „Server not found”. 0x5C3320 caută sesiunea cel mult o dată la intervalul de la 0x5C33A6. Ambele foloseau constanta 10000 ms de la 0x64A5E0.
 - Căutarea e `EnumSessions` (0x60151C, timeout implicit, flaguri 0x81). „Please wait” = încă se caută; „You are connected. Please wait” = conectat, așteaptă gazda.
+
+## Conexiunea proprie, din v18 (`src/net.c`)
+- Jocul cere `CoCreateInstance` la 0x600C5C (IDirectPlay4A) și 0x601382 (IDirectPlayLobby, doar pentru adresă). Ambele merg acum la `ncreate_`, care dă obiecte proprii cu metodele folosite de joc.
+- IP-ul scris la JOIN e textul de la 0x722EE8. Mesajele: 16 octeți (tip, de la, către, lungime) + date; tip 1 jucător nou, 2 plecat, 3 date, 4 semn de viață la 2 s. Fără date 20 s, legătura se închide.
+- La conectare, ambele trimit „KOTR” + versiunea; altceva e refuzat.
+- Datele inițializate (.data) nu ajung în secțiunea `.kotrd`: valorile de pornire se pun în `ninit_`.

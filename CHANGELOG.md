@@ -1,5 +1,14 @@
 # Changelog
 
+## v18 (2026-12-25)
+- **Conexiune proprie, în locul DirectPlay.** Un singur port, **47624 TCP**, deschis doar la gazdă; celălalt jucător nu deschide nimic și nu mai are nevoie de DirectPlay în Windows. La JOIN se scrie IP-ul gazdei (câmpul nu poate rămâne gol).
+- Motivul: la un prieten, prin Radmin, DirectPlay căuta gazda fără să-și deschidă porturile de răspuns.
+- Gazda refuză pe oricine nu are modul sau are altă versiune. Traficul nu e criptat: portul deschis către internet rămâne o alegere mai slabă decât Radmin.
+- Jocul scrie `net.log`; fereastra neagră arată mesajele pe loc. `verifica-retea.bat` nu mai e necesar.
+- `porturi.bat` deschide doar 47624 TCP.
+- Doi jucători, nu opt.
+- Testat sub Wine: sesiune completă, conducere, 3 minute de taste la întâmplare cu 45 ms întârziere în fiecare sens și opriri de 250 ms, gazda pornită după JOIN, conexiuni străine, celălalt închis forțat. Trafic: 100-160 KB/s în fiecare sens. Netestat: Windows real, Radmin, internet.
+
 ## Lansator (2026-12-25)
 - `joaca.bat` arată cât rulează jocul ce face conexiunea (ascultă, sună și nu răspunde cineva, legătură făcută) și scrie `retea.log` în folderul jocului. Nu mai e nevoie de `verifica-retea.bat` separat. Fișierul intră și în arhiva de loguri a prietenului.
 - Testat cu o rețea simulată; pe Windows netestat.
