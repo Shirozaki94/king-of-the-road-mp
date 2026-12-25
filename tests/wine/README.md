@@ -12,3 +12,8 @@ Pornește două instanțe ale jocului sub Wine 9 pe Linux, fiecare cu ecran virt
 Pregătire: `/run/user/0` trebuie să existe; două namespace-uri de rețea, `ga` (192.168.77.1) și `gb` (192.168.77.2); CLSID-ul DirectPlay `{D1EB6D20-8923-11D0-9D97-00A0C90A43CB}` îndreptat spre `dpstub.dll`; `VideoMemorySize=256` în registrul Wine; `fullscreen=on`, `video=274` în `TRUCK.INI`; nume de șofer diferit pe B. Căile din scripturi sunt cele din mediul meu.
 
 Jocul nu e inclus.
+
+## Viteza (din v17.2)
+- `cost.py SEC`: timp de procesor pe cadru, pentru firul principal. `dd.py A|B SEC`: operații DirectDraw pe cadru, cu adresa de unde sunt cerute.
+- `panou.sh EXE`: single-player pe `ddraw.dll` de la GOG (cu `DDA=1`), măsoară cu și fără panoul ORDER, verificat pe ecran. Rulați versiunile alternativ, de cel puțin două ori: cifrele variază mult.
+- `memo.sh EXE`: memoria înainte și după 5 minute de taste la întâmplare.

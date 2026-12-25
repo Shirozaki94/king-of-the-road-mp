@@ -1,5 +1,12 @@
 # Changelog
 
+## v17.2 (2026-12-25)
+- **Frame drop la porțile de marfă:** jocul desena fiecare literă separat, iar cu grafica de la GOG fiecare literă costă. Panoul ORDER are 50-90 de litere pe cadru. Acum un text se compune o dată și se afișează dintr-o bucată (de la ~95 la ~10 operații pe cadru). Se aplică la toate textele: panouri, F2, F3, textul „COLEG”, și în single-player.
+- Măsurat în single-player cu `ddraw.dll` de la GOG, timp de procesor pe cadru cu panoul deschis: 119-135 ms în v17.1, 74-77 ms acum. Fără panou: 51-71 ms la amândouă. Mediul de test nu are placă video, deci contează raportul, nu cifrele.
+- `warn.log` primește la 10 secunde un rând cu cadrele pe secundă: media, cea mai proastă secundă și locul ei.
+- Testat sub Wine: text identic cu cel vechi, ieșire la meniu și joc nou, F2 și F3, altă fereastră deschisă și revenire, schimbul de camioane, 5 minute de taste la întâmplare de două ori, memoria la recompunere forțată.
+- Netestat: multiplayer cu `ddraw.dll` de la GOG (nu termină încărcarea în mediul de test, nici cu versiunile vechi).
+
 ## v17.1 (2026-12-25)
 - Reparat: v17 nu pornea pe Windows („not a valid application for this OS platform”). A doua secțiune adăugată în fișier nu era lipită de prima; Windows refuză așa ceva, Wine nu. Construcția verifică acum regulile Windows (`tools/pecheck.py`). În rest, identic cu v17.
 

@@ -157,3 +157,11 @@ Loguri in folderul jocului: `aimsg.log`, `warn.log`, `ht2_gog.log`. De la v4, li
 - Alt+Tab: OnIdle (0x5DCB00) nu rula nimic cât timp aplicația +0x148 era 0. În fundal jocul se închidea la afișare (0x5D3B40, „fail prim restore”). Acum, în fundal, sunt sărite afișarea, scena 3D (0x5EA940), panourile (0x56C550) și refacerea imaginilor (0x5B62B2).
 - Cadrul lumii (vtable +0x30, 0x5E0E00) face și rețeaua, și desenul: fazele sunt virtualele +0x64 (oglinzi), +0x6C (rețea), +0x68 (scena).
 - Filmul de la pornire: apelul de la 0x5282A3.
+
+## Texte și cadre pe secundă, din v17.2
+- 0x5E97E0(obiect, x, y de jos, lățime maximă, font, text, culoare, mod) desenează cu câte o operație DirectDraw Blt pentru fiecare literă (0x5E9AAE), din imaginea fontului (font +0x24) direct în 0x71F85C. Cu `ddraw.dll` de la GOG, fiecare operație costă mult: panoul ORDER are 50-90 de litere pe cadru.
+- Obiectul: lățime și înălțime la +0 și +2 (16 biți), accelerare la +0x74; dacă +0x60 nu e 0, decalajul e la +0x64/+0x68. Panourile folosesc decalajul, iar limita de lățime e exact lățimea textului.
+- Modul compune textul o dată, cu funcția originală, într-o imagine de 512x32 (memorie obișnuită, culoare transparentă 0), înlocuind temporar 0x71F85C. Apoi îl afișează cu un singur Blt. 96 de imagini, cheia e font + imaginea fontului + limită + text; se refolosește cea mai veche.
+- Rămân pe calea originală: textele de o literă, cele cu rând nou, peste 63 de litere sau ieșite din ecran.
+- Imaginile se eliberează la închiderea graficii (0x5D7910) și se refac la un font nou (0x5E8806).
+- `warn.log` primește la 10 secunde „cadre/s MEDIA, minim MINIM la X Y” (cea mai proastă secundă și locul ei). Nu se scrie cât jocul e în fundal.

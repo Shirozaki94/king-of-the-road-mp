@@ -8,6 +8,7 @@ typedef unsigned u32; typedef unsigned char u8;
 #define USED __attribute__((used,cdecl))
 #define NK __attribute__((naked,used))
 #define FRAME I(0x77EFBC,0)
+int bg_;
 #define RVN I(0x77EFF8,0)                       /* numarul camionului celuilalt jucator */
 #define MP (*(volatile u8*)0x68C27C)
 #define NLIST 21
@@ -120,9 +121,21 @@ static char* other_(void){                      /* camionul celuilalt, daca e in
 static float dist_(char*lv){ float x=RP[0]-F(lv,0x228),y=RP[1]-F(lv,0x22C); return __builtin_sqrtf(x*x+y*y); }
 static void send_(int type,void*d,int n){ int m[16]; ctor(m); fill(m,type,d,n); post((void*)I(0x695C00,0),m); dtor(m); }
 
+/* cate cadre pe secunda, in warn.log la 10 secunde: media si cea mai proasta secunda, cu locul ei */
+static u32 PT,PF,PT1,PF1; static int PM,PX,PY;
+static void fps_(char*lv){
+  u32 t=((u32 STD(*)(void))I(0x64A4BC,0))(),f=FRAME; int k; char b[96];
+  if(bg_||!PT||t-PT1>5000){ PT=PT1=t; PF=PF1=f; PM=999; return; }
+  if(t-PT1>=1000){ k=(f-PF1)*1000/(t-PT1); if(k<PM){ PM=k; PX=(int)F(lv,0x228); PY=(int)F(lv,0x22C); } PT1=t; PF1=f; }
+  if(t-PT>=10000){
+    sprintf_(b,"cadre/s %d, minim %d la %d %d",(int)((f-PF)*1000/(t-PT)),PM,PX,PY);
+    ((void(*)(char*,int))0x5D2250)(b,0); PT=t; PF=f; PM=999;
+  }
+}
 USED void tick_(char*lv){
   char*n=(char*)I(lv,0x509C),*o; save_t s; char b[0x98]; int i,g;
   if(bad_((int)n)||n==(char*)I(0x68A8F0,0)||I(n,0x5C)!=1) return;
+  fps_(lv);
   if(PEND){
     if(PEND==1){ money_(n,SV.money); sprintf_(b,"CONTINUI CU $%d",(int)SV.money); toast_(b); }
     else if(state_(n,&NEW)) FRESH=1;
@@ -174,7 +187,7 @@ USED void hud_(int s){
   text_(s,12,56,I(0x6CDC84,0),b,6,0);
 }
 /* Alt+Tab: prima bucla dupa pierderea ferestrei; tastele apasate atunci nu mai primesc niciodata "ridicat" */
-int bg_;                                  /* fereastra e in spate: lumea merge, desenul nu */
+/* fereastra e in spate: lumea merge, desenul nu */
 USED int idle_(char*app){
   int i; if(bg_&&I(app,0x150)) bg_=0;
   if(bg_) SLEEP(10);
@@ -195,3 +208,55 @@ NK void s_scene(void){ __asm__("cmpl $0,bg_; jne 1f; movl 4(%esp),%eax; pushl %e
 NK void s_over(void){ __asm__("cmpl $0,bg_; jne 1f; movl 0x695c00,%eax; jmp 0x56c555; 1: ret"); }
 NK void s_flip(void){ __asm__("cmpl $0,bg_; jne 1f; movl 0x71f84c,%eax; jmp 0x5d3b45; 1: ret"); }
 NK void s_lost(void){ __asm__("xorl %eax,%eax; cmpl $0,bg_; jne 1f; movl 0x71f86c,%eax; 1: ret"); }
+
+/* ---- texte: jocul urca pe placa video fiecare litera, la fiecare cadru (panoul ORDER: ~90 de operatii, de doua ori mai lent).
+   Aici un text se compune o data intr-o imagine a lui, apoi se afiseaza dintr-o bucata. ---- */
+#define NTXT 96
+#define TW 512
+#define TH_ 32
+#define BACK I(0x71F85C,0)
+#define VT(s,o) I(I(s,0),o)
+typedef struct { int font,img,w,lim; u32 used; char t[64]; } txt_t;
+static txt_t TX[NTXT]; static int TS[NTXT]; static u32 TCLK;
+extern int TH width_(int,char*);
+void txt0_(int,int,int,int,int,char*,int,int);
+#define BLT(s,dr,src,sr,fl,fx) ((int STD(*)(int,void*,int,void*,u32,void*))VT(s,0x14))(s,dr,src,sr,fl,fx)
+USED void tdrop_(void){                         /* inainte ca jocul sa inchida grafica */
+  int i; for(i=0;i<NTXT;i++){ if(TS[i]) ((int STD(*)(int))VT(TS[i],8))(TS[i]); TS[i]=0; TX[i].font=0; }
+}
+static int tnew_(void){
+  int d[31],key[2]={0,0},i,s=0,dd=I(0x71F86C,0); for(i=0;i<31;i++) d[i]=0;
+  d[0]=0x7C; d[1]=7; d[2]=TH_; d[3]=TW; d[26]=0x800;     /* la fel ca imaginea fontului: memorie obisnuita, nu se pierde la Alt+Tab */
+  if(((int STD(*)(int,void*,int*,int))VT(dd,0x18))(dd,d,&s,0)||!s) return 0;
+  ((int STD(*)(int,u32,void*))VT(s,0x74))(s,8,key); return s;
+}
+USED void txt_(int dst,int x,int y,int lim,int font,char*s,int col,int flag){
+  int n,w,h,i,k,b,ox,oy,fx[25],r[4],q[4]; static int fake[40];
+  if(!dst||!font||!s||bg_||!I(dst,0x74)||!I(font,0x24)||!BACK||!I(0x71F86C,0)) goto raw;
+  for(n=0;s[n];n++) if(n>=63||s[n]=='\n') goto raw;
+  ox=oy=0; if(I(dst,0x60)){ ox=I(dst,0x64); oy=I(dst,0x68); if(ox) goto raw; }   /* panourile au un decalaj */
+  h=I(font,0x14); if(n<2||h<1||h>30) goto raw;
+  w=width_(font,s);
+  if(w>TW-16||x<8||y<h||x+w>(I(dst,0)&0xFFFF)||y>=((I(dst,0)>>16)&0xFFFF)) goto raw;
+  TCLK++; b=0;
+  for(k=-1,i=0;i<NTXT;i++){
+    if(TX[i].font==font&&TX[i].img==I(font,0x24)&&TX[i].lim==lim&&same_(TX[i].t,s)){ k=i; break; }
+    if(TX[i].used<TX[b].used) b=i;
+  }
+  for(i=0;i<25;i++) fx[i]=0; fx[0]=0x64; fx[2]=0xCC0020;
+  if(k<0){
+    k=b; TX[k].font=0; if(!TS[k]&&!(TS[k]=tnew_())) goto raw;
+    if(BLT(TS[k],0,0,0,0x1000400,fx)) goto raw;            /* sterge cu culoarea transparenta (0) */
+    for(i=0;i<30;i++) fake[i]=I(dst,i*4);
+    fake[0]=TW|TH_<<16; fake[0x60/4]=0; i=BACK; BACK=TS[k]; txt0_((int)fake,8,TH_-1,lim,font,s,col,flag); BACK=i;
+    copy_(TX[k].t,s,64); TX[k].img=I(font,0x24); TX[k].font=font; TX[k].lim=lim;
+  }
+  TX[k].used=TCLK;
+  r[0]=x-8; r[1]=y-h+oy; r[2]=x+w; r[3]=y+oy; q[0]=0; q[1]=TH_-1-h; q[2]=w+8; q[3]=TH_-1;
+  if(!BLT(BACK,r,TS[k],q,0x1008000,fx)) return;
+raw: txt0_(dst,x,y,lim,font,s,col,flag);
+}
+__asm__(".text; .globl txt0_; txt0_: subl $0xc4,%esp; jmp 0x5e97e6");
+NK void s_gfx(void){ __asm__("call tdrop_; movl 0x71f86c,%eax; jmp 0x5d7915"); }
+USED void tinv_(void){ int i; for(i=0;i<NTXT;i++) TX[i].font=0; }
+NK void s_font(void){ __asm__("push %ecx; push %edx; call tinv_; pop %edx; pop %ecx; movl 0x71f86c,%eax; ret"); }   /* un font nou: imaginile vechi nu mai sunt valabile */
