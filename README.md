@@ -13,6 +13,9 @@ Pentru update, rulează din nou `actualizeaza-mod.bat`. Toți jucătorii trebuie
 ## Pornire rapidă
 După prima instalare folosește doar `joaca.bat` sau scurtătura **Hard Truck 2 MP** de pe Desktop: ia ultima versiune, pornește jocul, iar la ieșire mută logurile de pe laptop pe PC.
 
+## Pentru un prieten
+Trimite-i doar `Hard-Truck-2-MP-prieten.bat`. Prima dată instalează modul în `%LOCALAPPDATA%\HardTruck2MP`, apoi pornește jocul; are nevoie de Windows 10 sau 11 și de jocul de pe GOG. La ieșire, logurile lui rămân pe Desktop, în `loguri-hard-truck.zip`.
+
 ## Joc
 Windows trebuie să aibă DirectPlay activat (Windows Features → Legacy Components).
 

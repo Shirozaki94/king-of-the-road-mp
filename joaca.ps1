@@ -15,5 +15,11 @@ if (-not (Test-Path -LiteralPath $exe)) { throw 'Lipseste king_mp_open.exe. Rule
 Write-Host 'Pornesc jocul. Lasa fereastra asta deschisa: la iesire se ocupa de loguri.'
 $run = Start-Process -FilePath $exe -WorkingDirectory $game -PassThru
 $run.WaitForExit()
-if (Get-Command 'py' -ErrorAction SilentlyContinue) { & py -3 (Join-Path $root 'tools/log_transfer.py') auto }
+if (Test-Path -LiteralPath (Join-Path $root 'prieten.txt')) {
+    # Prieten din alta casa: logurile raman intr-o arhiva pe Desktop, o trimite el daca e nevoie.
+    $logs = 'aimsg.log', 'warn.log', 'ht2_gog.log' | ForEach-Object { Join-Path $game $_ } | Where-Object { Test-Path -LiteralPath $_ }
+    $pack = Join-Path ([Environment]::GetFolderPath('Desktop')) 'loguri-hard-truck.zip'
+    if ($logs) { Compress-Archive -LiteralPath $logs -DestinationPath $pack -Force; Write-Host "Logurile sunt pe Desktop: $pack" }
+}
+elseif (Get-Command 'py' -ErrorAction SilentlyContinue) { & py -3 (Join-Path $root 'tools/log_transfer.py') auto }
 else { Write-Host 'Lipseste Python: logurile nu se trimit singure.' }
