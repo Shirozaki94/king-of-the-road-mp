@@ -149,7 +149,7 @@ Loguri in folderul jocului: `aimsg.log`, `warn.log`, `ht2_gog.log`. De la v4, li
 - 0x441D40 dă prețul doar pentru vehicule cu loc de parcare (nod +0x78 != -1). Camionul dat la schimb are -1, deci nu se putea cumpăra. Cârlig la 0x56F4A1.
 
 ## Meniu, progres, fundal, din v17
-- Secțiuni noi la sfârșitul fișierului: `.kotr` (cod, 0x7BC000) și `.kotrd` (date, 0x7C0000). `patched_size` din `patch.json` spune instalatorului cât să mărească fișierul.
+- Secțiuni noi la sfârșitul fișierului: `.kotr` (cod, 0x7BC000) și `.kotrd` (date, 0x7C0000). Windows cere secțiuni lipite: fiecare începe exact unde se termină precedenta, rotunjit la 0x1000 (`tools/pecheck.py`). `patched_size` din `patch.json` spune instalatorului cât să mărească fișierul.
 - Meniul MULTIPLAYER ([0x6CDBF4]): vehiculul la +0x328, culoarea la +0x32C. Numele modelului e cerut o dată, la pornire (0x519BE0), indexul tehnic la 0x519C20. Pozele `n\\*.msk` există și pentru Patrol, Bmw, Gaz, Inter, Sobol, Storm.
 - Modele: tabel 0x68BF38..0x68BF3C (158); nume la [[+8]+0xC], date tehnice la +0x14. Startul campaniei: `JEEP_TOYOTA_GREEN` (0x66C100) sau primul model cu datele de la 0x66B60C (`ZilR`, citit din scripturi).
 - Bani: nod +0x88 (double), scris cu 0x43F8A0. Mesaj scurt pe ecran: 0x568E30(text). Text oriunde: 0x5E97A0(suprafață, x, y, font [0x6CDC84], text, culoare, 0). Taste: 0x6D08A8 + 2 * cod.

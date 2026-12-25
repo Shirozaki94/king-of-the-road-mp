@@ -1,5 +1,8 @@
 # Changelog
 
+## v17.1 (2026-12-25)
+- Reparat: v17 nu pornea pe Windows („not a valid application for this OS platform”). A doua secțiune adăugată în fișier nu era lipită de prima; Windows refuză așa ceva, Wine nu. Construcția verifică acum regulile Windows (`tools/pecheck.py`). În rest, identic cu v17.
+
 ## v17 (2026-12-25)
 - **CONTINUĂ sau joc nou:** în meniul MULTIPLAYER, prima poziție e ultimul tău vehicul, cu banii de atunci. Orice alt vehicul înseamnă joc nou, de la zero. Fiecare jucător alege pentru el. Progresul se salvează singur, la câteva secunde după ce se schimbă banii sau vehiculul, în `mp_save.dat`. La un joc nou, cel vechi rămâne în `mp_save_vechi.dat`.
 - Vehiculele de start din campanie sunt primele în listă: camionul ZIL și mașina mică (Toyota).

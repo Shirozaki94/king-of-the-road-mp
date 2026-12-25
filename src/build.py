@@ -306,7 +306,7 @@ P=[(R1-0x400000,RR,'Cod nou: masinile de vanzare ale celuilalt calculator (funct
 (0x1DCB03,pad(A(f"call {S17['s_idle']}",0x5dcb03),6),'Alt+Tab: in multiplayer jocul merge mai departe in fundal'),
 (0x1282A3,A('xor eax, eax; nop; nop; nop',0x5282a3),'Fara filmul de la pornire'),
 (PE+6,struct.pack('<H',7),'Doua sectiuni noi: cod si date pentru v17'),(PE+0x50,struct.pack('<I',0x3C1000),'Marimea programului in memorie'),
-(SO,struct.pack('<8s8I',b'.kotr',len(QOL),0x3BC000,len(O)-len(O0),len(O0),0,0,0,0x60000020)+struct.pack('<8s8I',b'.kotrd',0x1000,0x3C0000,0,0,0,0,0,0xC0000080),'Descrierea sectiunilor noi'),
+(SO,struct.pack('<8s8I',b'.kotr',0x4000,0x3BC000,len(O)-len(O0),len(O0),0,0,0,0x60000020)+struct.pack('<8s8I',b'.kotrd',0x1000,0x3C0000,0,0,0,0,0,0xC0000080),'Descrierea sectiunilor noi'),
 (len(O0),QOL.ljust(len(O)-len(O0),b'\0'),'Cod nou: v17'),
 (0x173B5F,pad(A(f'jmp {LR}',0x573b5f),6),'F2: cu mai mult de 10 concurenti, ies din lista ultimii AI, nu jucatorii'),
 (LR-0x400000,lr,'Cod nou: lista F2 (functie nefolosita)'),
@@ -372,7 +372,8 @@ from capstone import *
 md=Cs(CS_ARCH_X86,CS_MODE_32)
 for a in (0x46d8d9,0x46d9da,0x46d975): print('\n'.join(f'{i.address:x} {i.mnemonic} {i.op_str}' for i in list(md.disasm(bytes(d[a-0x400000:a-0x400000+30]),a))[:3]))
 sha=lambda b: hashlib.sha256(b).hexdigest().upper()
-json.dump(dict(version='v17',original_sha256=sha(O0),patched_size=len(O),patched_sha256=sha(bytes(d)),patches=L),open('king-of-the-road-mp/mod/patch.json','w'),indent=2)
+import sys; sys.path[:0]=['t','tools']; from pecheck import check; assert not check(bytes(d)) and len(QOL)<=0x4000,check(bytes(d))
+json.dump(dict(version='v17.1',original_sha256=sha(O0),patched_size=len(O),patched_sha256=sha(bytes(d)),patches=L),open('king-of-the-road-mp/mod/patch.json','w'),indent=2)
 open('t/expect.exe','wb').write(d); print('cave used',len(blob))
 
 def jump(start,regs,mem,stops):
