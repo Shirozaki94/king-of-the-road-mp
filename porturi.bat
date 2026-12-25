@@ -35,6 +35,8 @@ netsh advfirewall firewall add rule name="%N%" dir=in action=allow protocol=TCP 
 if errorlevel 1 set "F=NU A MERS (IP scris gresit?)"
 netsh advfirewall firewall add rule name="%N%" dir=in action=allow protocol=UDP localport=47624,2300-2400 remoteip=%R% >nul
 if errorlevel 1 set "F=NU A MERS (IP scris gresit?)"
+set "B=Get-NetFirewallApplicationFilter | Where-Object { $_.Program -match '\\(king_mp_open|dplaysvr)\.exe$' } | Get-NetFirewallRule | Where-Object { $_.Direction -eq 'Inbound' -and $_.Action -eq 'Block' } | ForEach-Object { $_ | Remove-NetFirewallRule; 'Sters blocaj Windows pentru: ' + $_.DisplayName }"
+powershell -NoProfile -Command "%B%"
 echo.
 echo Firewall Windows: %F%
 echo Router: incerc prin UPnP, poate dura un minut...
