@@ -102,6 +102,27 @@ static void STD nhost_(int g){
     nrecv_(g,c);
   }
 }
+/* ---- crash.log: unde a cazut jocul (adresa, registre, lantul de apeluri, pozitia jucatorului) ---- */
+static int (STD*k_mod)(int,char*,int),(STD*k_query)(int,void*,int); static int NCR,CRL;
+static int STD ncrash_(int**ep){
+  int*rec=ep[0],*cx=ep[1],code=rec[0],i,n,h,w,mbi[7]; u32*sp; char b[400]; int lv;
+  if(((u32)code>>28)!=0xC||code==0xC0000008||NCR>=40||rec[3]==CRL) return 0;       /* doar erori grave, cel mult 40, fiecare loc o data la rand */
+  CRL=rec[3];
+  NCR++;
+  h=((int STD(*)(const char*,u32,int,int,int,int,int))IAT(0x64A23C))("crash.log",4,3,0,4,0x80,0);   /* adauga la sfarsit */
+  if(h==BAD) return 0;
+#define CW(...) (n=u_fmt(b,__VA_ARGS__),((int STD(*)(int,void*,int,int*,int))IAT(0x64A128))(h,b,n,&w,0))
+  CW("\r\n== versiunea %d, tick %u, cadru %d, rol %s\r\ncod %08X la %08X, acces %d la %08X\r\n",NETVER,TICK(),IAT(0x77EFBC),(int)(HOST?"gazda":"client"),code,rec[3],rec[4]>1?0:(rec[5]),rec[4]>1?rec[6]:0);
+  for(i=0;i<7;i++) mbi[i]=0; k_query(rec[3],mbi,28); b[0]=0;
+  if(mbi[1]){ char m[260]; m[0]=0; k_mod(mbi[1],m,259); m[259]=0; CW("modul %s baza %08X\r\n",(int)m,mbi[1]); }
+  CW("edi %08X esi %08X ebx %08X edx %08X ecx %08X eax %08X ebp %08X esp %08X\r\n",cx[39],cx[40],cx[41],cx[42],cx[43],cx[44],cx[45],cx[49]);
+  sp=(u32*)cx[49]; mbi[0]=mbi[3]=0; k_query((int)sp,mbi,28);
+  { u32 end=mbi[0]+mbi[3]; int k=0; CW("lant"); for(i=0;i<1500&&(u32)(sp+i+1)<=end&&k<40;i++) if((sp[i]>=0x401000&&sp[i]<0x64A000)||(sp[i]>=0x7BC000&&sp[i]<0x7C0000)){
+      u8*c=(u8*)sp[i]; if(c[-5]==0xE8||c[-2]==0xFF||c[-3]==0xFF||c[-6]==0xFF){ CW(" %X",sp[i]); k++; } } }
+  lv=IAT(0x6D0FD8); if(lv) lv=IAT(lv+0x268);
+  if(lv) CW("\r\npozitie %d %d, coleg %d %d\r\n",(int)F(lv,0x228),(int)F(lv,0x22C),(int)RP[0],(int)RP[1]);
+  ((int STD(*)(int))IAT(0x64A240))(h); return 0;
+}
 static void ninit_(void){
   static const char*const W[]={"socket","connect","bind","listen","accept","send","recv","closesocket","setsockopt","ioctlsocket","select","WSAGetLastError","shutdown"};
   int(STD**const P[])()={(void*)&w_socket,(void*)&w_connect,(void*)&w_bind,(void*)&w_listen,(void*)&w_accept,(void*)&w_send,(void*)&w_recv,(void*)&w_close,(void*)&w_opt,(void*)&w_ioctl,(void*)&w_select,(void*)&w_err,(void*)&w_down};
@@ -116,6 +137,8 @@ static void ninit_(void){
   ((void STD(*)(void*))IAT(0x64A1F0))(CSQ); ((void STD(*)(void*))IAT(0x64A1F0))(CSS);
   ((int STD(*)(int,void*))gp(w,"WSAStartup"))(0x202,wd);
   NLOG=((int STD(*)(const char*,u32,int,int,int,int,int))IAT(0x64A23C))("net.log",0x40000000,3,0,2,0x80,0);
+  k_mod=(void*)gp(k,"GetModuleFileNameA"); k_query=(void*)gp(k,"VirtualQuery");
+  ((int STD(*)(int,void*))gp(k,"AddVectoredExceptionHandler"))(1,ncrash_);
   nlog_("conexiune proprie, versiunea %d, port %d",NETVER,NPORT);
   nthread_(nsend_,0);
 }

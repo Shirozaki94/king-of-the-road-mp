@@ -1,5 +1,10 @@
 # Changelog
 
+## v18.1 (2026-12-26)
+- Când jocul cade în multiplayer, scrie `crash.log`: adresa, registrele, lanțul de apeluri, poziția ta și a colegului.
+- Lansatorul strânge și ce a notat Windows despre căderi în ultimele 3 zile (`evenimente.log`). Ambele intră în arhiva prietenului.
+- Prima sesiune reușită pe două PC-uri Windows cu v18: 22 de minute în aceeași rețea, apoi jocul prietenului a căzut. Cauza nu e cunoscută încă; versiunea asta nu o repară.
+
 ## v18 (2026-12-25)
 - **Conexiune proprie, în locul DirectPlay.** Un singur port, **47624 TCP**, deschis doar la gazdă; celălalt jucător nu deschide nimic și nu mai are nevoie de DirectPlay în Windows. La JOIN se scrie IP-ul gazdei (câmpul nu poate rămâne gol).
 - Motivul: la un prieten, prin Radmin, DirectPlay căuta gazda fără să-și deschidă porturile de răspuns.

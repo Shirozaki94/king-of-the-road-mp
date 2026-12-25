@@ -378,7 +378,7 @@ md=Cs(CS_ARCH_X86,CS_MODE_32)
 for a in (0x46d8d9,0x46d9da,0x46d975): print('\n'.join(f'{i.address:x} {i.mnemonic} {i.op_str}' for i in list(md.disasm(bytes(d[a-0x400000:a-0x400000+30]),a))[:3]))
 sha=lambda b: hashlib.sha256(b).hexdigest().upper()
 import sys; sys.path[:0]=['t','tools']; from pecheck import check; assert not check(bytes(d)) and len(QOL)<=0x4000,check(bytes(d)); assert int([l for l in subprocess.check_output(['objdump','-h','t/v17.elf'],text=True).splitlines() if '.qolb' in l][0].split()[2],16)<=0x8000
-json.dump(dict(version='v18',original_sha256=sha(O0),patched_size=len(O),patched_sha256=sha(bytes(d)),patches=L),open('king-of-the-road-mp/mod/patch.json','w'),indent=2)
+json.dump(dict(version='v18.1',original_sha256=sha(O0),patched_size=len(O),patched_sha256=sha(bytes(d)),patches=L),open('king-of-the-road-mp/mod/patch.json','w'),indent=2)
 open('t/expect.exe','wb').write(d); print('cave used',len(blob))
 
 def jump(start,regs,mem,stops):
