@@ -26,6 +26,9 @@ Windows trebuie să aibă DirectPlay activat (Windows Features → Legacy Compon
 
 Joacă numai în LAN sau VPN, cu oameni de încredere: jocul acceptă pachetele de rețea fără să le verifice.
 
+## Prin internet, fără VPN
+`porturi.bat`, pe ambele calculatoare, deschide 47624 și 2300-2400 (TCP și UDP) în firewall-ul Windows și, prin UPnP, în router. Spune și dacă nu ai IP public. După joc, rulează-l din nou și alege 2. Netestat pe Windows și cu un router real; Radmin VPN rămâne varianta recomandată.
+
 ## Loguri de pe celălalt calculator
 După un crash, pornește `download-log.bat` pe PC și `upload-log.bat` pe laptop, în orice ordine. Prima dată, laptopul cere IP-ul și codul afișate pe PC, apoi le ține minte și găsește singur PC-ul, chiar dacă IP-ul se schimbă. Logurile ajung în `logs\laptop`, împreună cu crash-urile jocului din Windows Event Viewer (`events.xml`, doar cele pentru `king.exe` și `king_mp_open.exe`). Ai nevoie de Python 3.10 sau mai nou pe ambele.
 
