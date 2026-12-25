@@ -1,5 +1,9 @@
 # Changelog
 
+## Lansator (2026-12-25)
+- `joaca.bat` arată cât rulează jocul ce face conexiunea (ascultă, sună și nu răspunde cineva, legătură făcută) și scrie `retea.log` în folderul jocului. Nu mai e nevoie de `verifica-retea.bat` separat. Fișierul intră și în arhiva de loguri a prietenului.
+- Testat cu o rețea simulată; pe Windows netestat.
+
 ## v17.5 (2026-12-25)
 - JOIN caută gazda 60 de secunde, din nou la fiecare 2 secunde. Jocul original căuta o singură dată și renunța după 10 secunde cu „Server not found”.
 - Testat sub Wine: gazda pornită la 25 de secunde după JOIN (v17.4 renunță, v17.5 se conectează), sesiune normală. Netestat: Radmin VPN sau internet.
