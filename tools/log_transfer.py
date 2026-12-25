@@ -27,6 +27,7 @@ LOGS = ("aimsg.log", "warn.log", "ht2_gog.log")
 NAMES = (*LOGS, "info.txt", "events.xml")
 MOST_BYTES = 32 * 1024 * 1024
 WAIT_SECONDS = 600
+AUTO_SECONDS = 180
 LETTERS = "ABCDEFGHJKMNPQRSTUVWXYZ23456789"
 WRONG = "Codul difera. Sterge cod-pc.txt de pe laptop si scrie codul afisat pe PC."
 
@@ -275,9 +276,23 @@ def wait_for_logs(root: Path, wait: float, port: int, address: str, stop: Event)
     return 1
 
 
+def auto(root: Path, wait: float = AUTO_SECONDS) -> int:
+    """Dupa joc (joaca.bat): fiecare calculator isi stie rolul din codul retinut la primul transfer. Nu intreaba nimic."""
+    if len(read_lines(root / "cod-pc.txt")) >= 2:
+        return upload(root, wait)
+    if (root / "cod-lan.txt").is_file():
+        print(f"Astept logurile laptopului, cel mult {int(wait) // 60} minute. Poti inchide fereastra.")
+        return download(root, wait)
+    print("Logurile nu se trimit singure pana nu rulezi o data download-log.bat pe PC si upload-log.bat pe laptop.")
+    return 0
+
+
 def main() -> int:
     root = Path(__file__).resolve().parent.parent
     try:
+        if sys.argv[1:] == ["auto"]:
+            auto(root)  # jocul s-a terminat; un transfer ratat nu e o eroare
+            return 0
         return upload(root) if sys.argv[1:] == ["upload"] else download(root)
     except OSError as error:
         print(f"EROARE: {error}")

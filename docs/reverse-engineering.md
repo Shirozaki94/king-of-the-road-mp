@@ -147,3 +147,13 @@ Loguri in folderul jocului: `aimsg.log`, `warn.log`, `ht2_gog.log`. De la v4, li
 - Predare: 0x384 cu 0x45564947 la +0x90 (tip, model, loc, cameră, regiune, matrice). Receptorul face vânzătorul cu 0x421B10, scrie structura, mută intrarea în regiune (0x5E4AD0) și o încarcă (0x4D8A80), apoi confirmă cu 0x21544F47. Proprietarul șterge abia la confirmare (0x446670). 0x4D9020 salvează starea vehiculelor în structuri.
 - Modelul vânzătorului: nod +0x204 -> {număr, model, ...}, index în 0x68BF38.
 - 0x441D40 dă prețul doar pentru vehicule cu loc de parcare (nod +0x78 != -1). Camionul dat la schimb are -1, deci nu se putea cumpăra. Cârlig la 0x56F4A1.
+
+## Meniu, progres, fundal, din v17
+- Secțiuni noi la sfârșitul fișierului: `.kotr` (cod, 0x7BC000) și `.kotrd` (date, 0x7C0000). `patched_size` din `patch.json` spune instalatorului cât să mărească fișierul.
+- Meniul MULTIPLAYER ([0x6CDBF4]): vehiculul la +0x328, culoarea la +0x32C. Numele modelului e cerut o dată, la pornire (0x519BE0), indexul tehnic la 0x519C20. Pozele `n\\*.msk` există și pentru Patrol, Bmw, Gaz, Inter, Sobol, Storm.
+- Modele: tabel 0x68BF38..0x68BF3C (158); nume la [[+8]+0xC], date tehnice la +0x14. Startul campaniei: `JEEP_TOYOTA_GREEN` (0x66C100) sau primul model cu datele de la 0x66B60C (`ZilR`, citit din scripturi).
+- Bani: nod +0x88 (double), scris cu 0x43F8A0. Mesaj scurt pe ecran: 0x568E30(text). Text oriunde: 0x5E97A0(suprafață, x, y, font [0x6CDC84], text, culoare, 0). Taste: 0x6D08A8 + 2 * cod.
+- Arcade/simulator: [0x6CDBCC]+0x518 (1 arcade), copiat la crearea vehiculului în fizică +0x2768 (1 simulator). Clientul îl citea din setarea lui; acum gazda îl trimite în anunțurile periodice (+0xB0).
+- Alt+Tab: OnIdle (0x5DCB00) nu rula nimic cât timp aplicația +0x148 era 0. În fundal jocul se închidea la afișare (0x5D3B40, „fail prim restore”). Acum, în fundal, sunt sărite afișarea, scena 3D (0x5EA940), panourile (0x56C550) și refacerea imaginilor (0x5B62B2).
+- Cadrul lumii (vtable +0x30, 0x5E0E00) face și rețeaua, și desenul: fazele sunt virtualele +0x64 (oglinzi), +0x6C (rețea), +0x68 (scena).
+- Filmul de la pornire: apelul de la 0x5282A3.

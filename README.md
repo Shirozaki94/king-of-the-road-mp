@@ -10,8 +10,13 @@ Repo-ul conține doar modificările. Îți trebuie jocul instalat; `king.exe` nu
 
 Pentru update, rulează din nou `actualizeaza-mod.bat`. Toți jucătorii trebuie să aibă aceeași versiune.
 
+## Pornire rapidă
+După prima instalare folosește doar `joaca.bat` sau scurtătura **Hard Truck 2 MP** de pe Desktop: ia ultima versiune, pornește jocul, iar la ieșire mută logurile de pe laptop pe PC.
+
 ## Joc
 Windows trebuie să aibă DirectPlay activat (Windows Features → Legacy Components).
+
+În meniul MULTIPLAYER, prima poziție (**CONTINUA**) îți dă ultimul vehicul și banii. Orice alt vehicul începe un joc nou. **G** îi dă colegului de lângă tine €1000.
 
 1. Host: MULTIPLAYER → TCP/IP → HOST → **Circuit**.
 2. Ceilalți: MULTIPLAYER → TCP/IP → JOIN, cu IP-ul hostului.
@@ -31,7 +36,8 @@ După un crash, pornește `download-log.bat` pe PC și `upload-log.bat` pe lapto
 | Meniuri fără pauză (ESC, F1, F2, F3) | merge din v10 |
 | Camioane fără remorcă în meniul de multiplayer | merge din v11 |
 | Încărcare la poartă | merge; camioanele cap-tractor au nevoie întâi de o semiremorcă (T, apoi Num +) |
-| Camioane la vânzare în multiplayer | oprite temporar |
+| Camioane la vânzare și șoferi de angajat | merge din v15; vehiculele se pot cumpăra de oricine din v16 |
+| Progres păstrat (vehicul, bani), Alt+Tab, bani între jucători | din v17 |
 | Livrare și plată, magazine, economie comună | neverificat |
 
 Trial poate avea terenul greșit în `king_mp_open.exe`. Pentru Trial folosește `king.exe`.

@@ -40,6 +40,7 @@ try { Set-Content -LiteralPath $memo -Value $game -Encoding UTF8 } catch { }
 # 2. Aplica modificarile pe o copie, verifica octetii vechi si rezultatul final.
 $out = Join-Path $game 'king_mp_open.exe'
 $bytes = [IO.File]::ReadAllBytes((Join-Path $game 'king.exe'))
+if ($patch.patched_size -gt $bytes.Length) { $big = New-Object 'byte[]' ([int]$patch.patched_size); [Array]::Copy($bytes, $big, $bytes.Length); $bytes = $big }
 foreach ($p in $patch.patches) {
     $at = [Convert]::ToInt32($p.offset, 16)
     for ($i = 0; $i -lt $p.new.Length; $i += 2) {
@@ -54,8 +55,10 @@ catch { throw 'Nu pot scrie in folderul jocului. Inchide jocul; daca tot nu merg
 # 3. Scurtatura pe Desktop.
 try {
     $link = (New-Object -ComObject WScript.Shell).CreateShortcut((Join-Path ([Environment]::GetFolderPath('Desktop')) 'Hard Truck 2 MP.lnk'))
-    $link.TargetPath = $out
-    $link.WorkingDirectory = $game
+    $play = Join-Path $root 'joaca.bat'
+    if (Test-Path -LiteralPath $play) { $link.TargetPath = $play; $link.WorkingDirectory = $root }
+    else { $link.TargetPath = $out; $link.WorkingDirectory = $game }
+    $link.IconLocation = "$out,0"
     $link.Save()
 } catch { Write-Host "Fara scurtatura. Porneste direct: $out" }
 Write-Host "GATA. Versiunea modului: $($patch.version)" -ForegroundColor Green

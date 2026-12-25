@@ -1,0 +1,197 @@
+/* v17: continuare / joc nou, masina mica in meniu, bani intre jucatori, distanta pana la coleg, Alt+Tab */
+typedef unsigned u32; typedef unsigned char u8;
+#define I(p,o) (*(int*)((char*)(p)+(o)))
+#define F(p,o) (*(float*)((char*)(p)+(o)))
+#define D(p,o) (*(double*)((char*)(p)+(o)))
+#define TH __attribute__((thiscall))
+#define STD __attribute__((stdcall))
+#define USED __attribute__((used,cdecl))
+#define NK __attribute__((naked,used))
+#define FRAME I(0x77EFBC,0)
+#define RVN I(0x77EFF8,0)                       /* numarul camionului celuilalt jucator */
+#define MP (*(volatile u8*)0x68C27C)
+#define NLIST 21
+#define CONT 21                                 /* pozitia CONTINUA */
+#define SAVE_ID 0x31565354                      /* 'TSV1' */
+#define KORT 0x4B4F5452
+#define GIVE 0x45564947
+#define GOT 0x21544F47
+#define BANI 0x494E4142
+#define SUM 1000
+
+extern int sprintf_(char*,const char*,...); extern int mask_(char*); extern void blit_(int,int,int,int,int); extern void text_(int,int,int,int,char*,int,int);
+extern void toast_(char*); extern void money_(char*,double); extern void hud0_(int); extern void recv_(char*); extern int TH look_(char*,int);
+extern void TH ctor(void*); extern void TH fill(void*,int,void*,int); extern void TH post(void*,void*); extern void TH dtor(void*);
+#define CREATE ((int STD(*)(const char*,u32,u32,void*,u32,u32,int))I(0x64A23C,0))
+#define READ ((int STD(*)(int,void*,u32,u32*,void*))I(0x64A22C,0))
+#define WRITE ((int STD(*)(int,const void*,u32,u32*,void*))I(0x64A128,0))
+#define CLOSE ((int STD(*)(int))I(0x64A240,0))
+
+#define SLEEP ((void STD(*)(u32))I(0x64A298,0))
+typedef struct { int id; double money; char model[32], tech[24]; } save_t;
+static save_t SV,NEW;                           /* cel de pe disc, starea la inceputul unui joc nou */
+static int HAVE,PEND,ON,FRESH,PICS[4][6],GKEY,RT; static float RP[2];
+static const char FILE1[]="mp_save.dat",FILE2[]="mp_save_vechi.dat";
+
+static const struct { char type[22],tech[14]; signed char pic,label; } CAR[NLIST]={
+ {"JEEP_TOYOTA_","Offroad",-1,1},{"ZIL_LORRY","ZilR",5,2},
+ {"PETERBILT_TRACTOR","Peterbilt",0,0},{"MERCEDES_TRACTOR","Mercedes",1,0},{"FREIGHTLINER_TRACTOR","Freightliner",2,0},{"VOLVO_TRACTOR","Volvo",3,0},{"SCANIA_TRACTOR","Scania",4,0},{"ZIL_TRACTOR","Zil",5,0},
+ {"DAF_TRACTOR","Daf",6,0},{"KAMAZ_TRACTOR","Kamaz",7,0},{"RENAULT_TRACTOR","Renault",8,0},{"KENWORTH_TRACTOR","Kenworth",9,0},{"MACK_TRACTOR","Mack",10,0},
+ {"DAF_LORRY","DafR",6,2},{"GAZEL_LORRY","Sobol",11,2},{"KAMAZ_LORRY","KamazR",7,2},{"MERCEDES_LORRY","MercedesR",1,2},{"RENAULT_LORRY","RenaultR",8,2},{"SCANIA_LORRY","ScaniaR",4,2},{"STORM_LORRY","StormR",12,2},{"VOLVO_LORRY","VolvoR",3,2}};
+static const char JEEP[2][6]={"GREEN","BLACK"};   /* masina de start din campanie: verde; COLOUR o da si neagra */
+static const char XPIC[6][8]={"Sobol","Storm","Patrol","Bmw","Gaz","Inter"};      /* pozele 11..16 */
+static const struct { char pre[14]; char pic; } OTHER[6]={{"JEEP_N",13},{"BMW_",14},{"GAZEL_",15},{"INTERN",16},{"URAGAN",12},{"CAYMAN",-1}};
+
+static int same_(const char*a,const char*b){ while(*a&&*a==*b) a++,b++; return *a==*b; }
+static int starts_(const char*a,const char*pre){ while(*pre) if(*a++!=*pre++) return 0; return 1; }
+static void copy_(char*d,const char*s,int n){ int i=0; for(;i<n-1&&s[i];i++) d[i]=s[i]; for(;i<n;i++) d[i]=0; }
+static int bad_(int p){ return p<0x10000; }
+
+static void load_(void){
+  int f,k; u32 n=0; save_t s; HAVE=0;
+  f=CREATE(FILE1,0x80000000u,1,0,3,0,0); if(f==-1) return;
+  k=READ(f,&s,sizeof s,&n,0); CLOSE(f);
+  if(!k||n!=sizeof s||s.id!=SAVE_ID||s.model[31]||s.tech[23]||!(s.money>=-1e9&&s.money<=1e12)||!s.model[0]) return;
+  SV=s; HAVE=1;
+}
+static int store_(const char*name,const save_t*s){
+  u32 n=0; int k,f=CREATE(name,0x40000000u,0,0,2,0,0); if(f==-1) return 0;
+  k=WRITE(f,s,sizeof *s,&n,0); CLOSE(f); return k&&n==sizeof *s;
+}
+
+/* ---- meniul MULTIPLAYER ---- */
+USED void minit_(char*t){                       /* t+0x328 pozitia, t+0x32C culoarea */
+  int i,k; char b[40]; 
+  for(k=0;k<6;k++) for(i=0;i<4;i++){ sprintf_(b,(char*)0x676354,XPIC[k],i); PICS[i][k]=mask_(b); }
+  load_(); I(t,0x328)=HAVE?CONT:1; I(t,0x32C)=0;
+}
+USED void mstep_(char*t,int d){                 /* t = obiect+0x40 */
+  int n=HAVE?NLIST+1:NLIST,k=I(t,0x2E8)+d; I(t,0x2E8)=k<0?n-1:k>=n?0:k;
+}
+static int spic_(int*col){                      /* poza vehiculului salvat */
+  int i,k; char*m=SV.model; for(i=0;m[i+1];i++); *col=m[i]>='1'&&m[i]<='4'?m[i]-'1':0;
+  for(k=1;k<NLIST;k++) if(starts_(m,CAR[k].type)) return CAR[k].pic;
+  for(k=0;k<6;k++) if(starts_(m,OTHER[k].pre)) return OTHER[k].pic;
+  return -1;
+}
+USED void mdraw_(char*t){
+  int s=I(t,-0x34),k=I(t,0x2E8),c=I(t,0x2EC)&3,p,h=0,f=I(0x6CDC84,0); char b[40]; const char*l=0;
+  if(k==CONT) p=spic_(&c); else { p=CAR[k].pic; l=CAR[k].label==2?"CAMION":0; }
+  if(p>=0&&p<11) h=I(t,0x134+(c+p*4)*4); else if(p>=11) h=PICS[c][p-11];
+  if(h) blit_(s,0x168,0x86,h,-1);
+  if(k==CONT){
+    text_(s,0x1F6,0x134,f,"CONTINUA",6,0); sprintf_(b,"$%d",(int)SV.money); text_(s,0x1F6,0x143,f,b,6,0);
+    if(p<0) text_(s,0x198,0xC8,f,same_(SV.tech,"Offroad")?"TOYOTA":SV.tech,6,0);
+  } else {
+    if(!k){ text_(s,0x19E,0xC0,f,"TOYOTA",6,0); text_(s,0x180,0xD2,f,"MASINA DE START",6,0); text_(s,0x180,0xE4,f,c&1?"    NEAGRA":"    VERDE",6,0); }
+    if(k==1) text_(s,0x17C,0x112,f,"CAMION DE START",6,0); else if(l) text_(s,0x1A0,0x112,f,(char*)l,6,0);
+    if(HAVE) text_(s,0x1F6,0x134,f,"JOC NOU",6,0);
+  }
+}
+/* numele modelului ales; se cere o singura data, la pornirea partidei */
+USED char* name_(void){
+  char*m=(char*)I(0x6CDBF4,0),*b=(char*)0x6CD90C; int k=I(m,0x328),c=I(m,0x32C)&3;
+  ON=0; RT=0; FRESH=0;
+  if(k==CONT&&HAVE){ PEND=1; copy_(b,SV.model,32); return b; }
+  if(k<0||k>=NLIST) k=1;
+  PEND=2; if(!k) sprintf_(b,"%s%s",CAR[0].type,JEEP[c&1]); else sprintf_(b,"%s%d",CAR[k].type,c+1);
+  return b;
+}
+USED int tech_(void){
+  char*m=(char*)I(0x6CDBF4,0); int k=I(m,0x328),i,n=I(0x6CD28C,0); const char*t;
+  if(k==CONT&&HAVE) t=SV.tech; else { if(k<0||k>=NLIST) k=1; t=CAR[k].tech; }
+  for(i=0;i<n;i++) if(same_(t,(char*)0x6970C6+i*0x970)) return i;
+  return 0;
+}
+
+/* ---- in joc, la fiecare cadru, pentru camionul meu ---- */
+static int state_(char*n,save_t*s){
+  int o=I(n,0x204),t=I(0x68BF38,0),x; if(bad_(o)||bad_(t)) return 0;
+  if((u32)I(o,4)>=(u32)((I(0x68BF3C,0)-t)>>2)) return 0;
+  x=I(t,I(o,4)*4); if(bad_(x)||bad_(I(x,8))||bad_(I(x,0x14))||bad_(I(I(x,8),0xC))) return 0;
+  s->id=SAVE_ID; s->money=D(n,0x88); copy_(s->model,(char*)I(I(x,8),0xC),32); copy_(s->tech,(char*)I(x,0x14),24); return 1;
+}
+static int equal_(const save_t*a,const save_t*b){ return a->money==b->money&&same_(a->model,b->model); }
+static char* other_(void){                      /* camionul celuilalt, daca e incarcat aici */
+  char*e; int k=RVN-100000; if((u32)k>=500) return 0;
+  e=(char*)I(I(0x695C00,0),0x2C0+400); if(!e) return 0; e=(char*)I(e,k*4); if(!e||I(e,0)!=1) return 0;
+  e=(char*)I(e,0x1C); return e&&I(e,0x184)?e:0;
+}
+static float dist_(char*lv){ float x=RP[0]-F(lv,0x228),y=RP[1]-F(lv,0x22C); return __builtin_sqrtf(x*x+y*y); }
+static void send_(int type,void*d,int n){ int m[16]; ctor(m); fill(m,type,d,n); post((void*)I(0x695C00,0),m); dtor(m); }
+
+USED void tick_(char*lv){
+  char*n=(char*)I(lv,0x509C),*o; save_t s; char b[0x98]; int i,g;
+  if(bad_((int)n)||n==(char*)I(0x68A8F0,0)||I(n,0x5C)!=1) return;
+  if(PEND){
+    if(PEND==1){ money_(n,SV.money); sprintf_(b,"CONTINUI CU $%d",(int)SV.money); toast_(b); }
+    else if(state_(n,&NEW)) FRESH=1;
+    PEND=0; ON=1;
+  }
+  if((o=other_())){ RP[0]=F(o,0x228); RP[1]=F(o,0x22C); RT=FRAME|1; }
+  if(ON&&(FRAME&127)==5&&state_(n,&s)&&!(FRESH&&equal_(&s,&NEW))&&!(HAVE&&!FRESH&&equal_(&s,&SV))){
+    if(FRESH&&HAVE) store_(FILE2,&SV);          /* joc nou: progresul vechi ramane in mp_save_vechi.dat */
+    if(store_(FILE1,&s)){ SV=s; HAVE=1; FRESH=0; I(I(0x6CDBF4,0),0x328)=CONT; }  /* la urmatoarea partida, meniul porneste pe CONTINUA */
+  }
+  g=((volatile u8*)0x6D08A8)['G'*2];
+  if(g&&!GKEY&&RT){
+    if(!o||dist_(lv)>50.0f) toast_("ESTI PREA DEPARTE DE COLEG");
+    else if(D(n,0x88)<SUM) toast_((char*)"NU AI DESTUI BANI");
+    else { money_(n,D(n,0x88)-SUM); for(i=0;i<0x98;i+=4) I(b,i)=0; I(b,0)=SUM; I(b,0x90)=BANI; send_(0x384,b,0x94); sprintf_(b,"AI DAT COLEGULUI $%d",SUM); toast_(b); }
+  }
+  GKEY=g;
+}
+/* laptopul joaca dupa regulile gazdei: arcade (1) sau simulator (0); jocul citea doar setarea locala */
+static void mode_(int v){
+  int m=v&1,lv,p; if((v>>8)!=0x4D4F44||*(volatile u8*)0x66E62A||I(I(0x6CDBCC,0),0x518)==m) return;
+  I(I(0x6CDBCC,0),0x518)=m;
+  if(!I(0x6D0FD8,0)||!(lv=I(I(0x6D0FD8,0),0x268))||!(p=I(lv,0x5460))) return;
+  I(p,0x2768)=!m;
+}
+/* mesajele 0x384 cu semnul meu la +0x90; 1 = rezolvat, jocul nu mai creeaza nimic */
+USED int msg_(char*b){
+  int k=I(b,0x90),v; char*n,t[40];
+  if(k==GIVE||k==GOT){ recv_(b); return 1; }
+  if(k==BANI){
+    v=I(b,0); if(v<=0||v>1000000||!ON) return 1;
+    n=(char*)I(I(0x6D0FD8,0),0x268); if(!n) return 1; n=(char*)I(n,0x509C); if(bad_((int)n)) return 1;
+    money_(n,D(n,0x88)+v); sprintf_(t,"AI PRIMIT DE LA COLEG $%d",v); toast_(t); return 1;
+  }
+  if(k!=KORT) return 0;
+  mode_(I(b,0xB0));
+  if(I(b,0x96)==RVN){ RP[0]=F(b,0x48+36); RP[1]=F(b,0x48+40); RT=FRAME|1; }
+  return look_((char*)I(0x695C00,0)+0x1F28,I(b,0xA0))!=0;
+}
+/* ecranul de condus: cat de departe si in ce parte e colegul */
+USED void hud_(int s){
+  char*lv,b[48]; float x,y,d,c,z,*f; const char*w; int m; hud0_(s);
+  if(!MP||!ON||!RT||!I(0x6D0FD8,0)) return;
+  lv=(char*)I(I(0x6D0FD8,0),0x268); if(!lv) return;
+  d=dist_(lv); if(d<30.0f) return;
+  x=RP[0]-F(lv,0x228); y=RP[1]-F(lv,0x22C); f=&F(lv,0x204+12); z=x*f[0]+y*f[1]; c=x*f[1]-y*f[0];
+  w=z>0&&c<d*0.38f&&c>d*-0.38f?"INAINTE":z<0&&c<d*0.38f&&c>d*-0.38f?"IN SPATE":c>0?"DREAPTA":"STANGA";
+  m=(int)d; if(m<1000) sprintf_(b,"COLEG %d m %s",m/10*10,w); else sprintf_(b,"COLEG %d.%d km %s",m/1000,m/100%10,w);
+  text_(s,12,56,I(0x6CDC84,0),b,6,0);
+}
+/* Alt+Tab: prima bucla dupa pierderea ferestrei; tastele apasate atunci nu mai primesc niciodata "ridicat" */
+int bg_;                                  /* fereastra e in spate: lumea merge, desenul nu */
+USED int idle_(char*app){
+  int i; if(bg_&&I(app,0x150)) bg_=0;
+  if(bg_) SLEEP(10);
+  if(I(app,0x148)) return 1;
+  if(!MP) return 0;
+  bg_=1;
+  for(i=0;i<0x127;i++) ((volatile u8*)0x6D08A8)[i*2]=0;
+  return 1;
+}
+
+NK void s_init(void){ __asm__("pushal; pushl %edi; call minit_; popl %eax; popal; movl 0x2c(%esp),%ecx; jmp 0x51a1fc"); }
+NK void s_draw(void){ __asm__("pushl %esi; call mdraw_; popl %eax; popl %esi; ret $4"); }
+NK void s_left(void){ __asm__("pushl $-1; pushl %esi; call mstep_; addl $8,%esp; jmp 0x51a470"); }
+NK void s_right(void){ __asm__("pushl $1; pushl %esi; call mstep_; addl $8,%esp; jmp 0x51a470"); }
+NK void s_idle(void){ __asm__("pushl %esi; call idle_; popl %ecx; ret"); }
+/* in fundal: fara scena 3D, fara panouri, fara verificat si afisat imagini (jocul original se inchide cu "fail prim restore") */
+NK void s_scene(void){ __asm__("cmpl $0,bg_; jne 1f; movl 4(%esp),%eax; pushl %ebx; jmp 0x5ea945; 1: ret $0x14"); }
+NK void s_over(void){ __asm__("cmpl $0,bg_; jne 1f; movl 0x695c00,%eax; jmp 0x56c555; 1: ret"); }
+NK void s_flip(void){ __asm__("cmpl $0,bg_; jne 1f; movl 0x71f84c,%eax; jmp 0x5d3b45; 1: ret"); }
+NK void s_lost(void){ __asm__("xorl %eax,%eax; cmpl $0,bg_; jne 1f; movl 0x71f86c,%eax; 1: ret"); }

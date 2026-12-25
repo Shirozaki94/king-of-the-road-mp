@@ -1,5 +1,18 @@
 # Changelog
 
+## v17 (2026-12-25)
+- **CONTINUĂ sau joc nou:** în meniul MULTIPLAYER, prima poziție e ultimul tău vehicul, cu banii de atunci. Orice alt vehicul înseamnă joc nou, de la zero. Fiecare jucător alege pentru el. Progresul se salvează singur, la câteva secunde după ce se schimbă banii sau vehiculul, în `mp_save.dat`. La un joc nou, cel vechi rămâne în `mp_save_vechi.dat`.
+- Vehiculele de start din campanie sunt primele în listă: camionul ZIL și mașina mică (Toyota).
+- Tasta **G** îi dă colegului €1000, dacă sunteți la sub 50 m.
+- Pe ecran apare cât de departe e colegul și în ce parte.
+- **Alt+Tab** nu mai îngheață jocul în multiplayer: lumea și rețeaua merg mai departe în fundal, iar tastele apăsate atunci se eliberează.
+- ARCADE sau SIMULATOR ales de gazdă se aplică și la celălalt. Până acum fiecare juca după setarea lui.
+- Fără filmul de la pornire.
+- `joaca.bat` (și scurtătura de pe Desktop): face update, pornește jocul, iar la ieșire mută logurile de pe laptop pe PC.
+- Nu se salvează licențele, angajații, marfa încărcată, combustibilul și avariile.
+- Testat sub Wine: continuare pe un calculator și joc nou pe celălalt, a doua partidă fără repornirea jocului, bani trimiși în ambele sensuri, SIMULATOR pe client, altă fereastră deschisă cu accelerația apăsată și revenire, schimbul de camioane din v16, 5 minute de taste la întâmplare, single-player.
+- Netestat: Alt+Tab cu componenta grafică de la GOG (`ddraw.dll`), prea lentă în mediul de test.
+
 ## v16 (2026-12-24)
 - Când pleci în altă regiune și te întorci, vezi din nou camionul celuilalt și mașinile conduse de calculatorul lui. Până acum jocul le ștergea la plecare și nu le mai aducea niciodată.
 - Vehiculele de vânzare pot fi cumpărate de oricare dintre voi. Când unul stă lângă un vehicul (sub 15 m) și celălalt e mai departe, calculatorul celuilalt i-l predă.

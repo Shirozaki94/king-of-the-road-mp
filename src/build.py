@@ -2,7 +2,8 @@ import hashlib,json,struct
 from keystone import *
 from unicorn import *
 from unicorn.x86_const import *
-O=open("/mnt/user-data/uploads/Hard Truck 2/king.exe",'rb').read(); d=bytearray(O)
+O=open("/mnt/user-data/uploads/Hard Truck 2/king.exe",'rb').read(); O0=O; QOL=open('t/v17.bin','rb').read(); O=O+bytes((len(QOL)+0xFFF)&~0xFFF); d=bytearray(O)  # v17: o sectiune noua, la sfarsitul fisierului
+S17={}
 ks=Ks(KS_ARCH_X86,KS_MODE_32); A=lambda s,a: bytes(ks.asm(s,a)[0])
 cave=0x649e7c; blob=struct.pack('<f',15.0)
 s1=cave+len(blob)
@@ -185,6 +186,7 @@ f: xor eax, eax; ret''',0x425ca0); print('filtru',len(fl)); assert len(fl)<=0x60
 def rem(a,off,ins,back):  # sare peste jucatorii condusi de alt calculator
     return A(f'mov eax, dword ptr [esp+4]; {off}; jne go; ret; go: {ins}; jmp {back}',a)
 R1=0x6268fe
+S17.update({l.split()[2]:int(l.split()[0],16) for l in subprocess.check_output(['nm','t/v17.elf'],text=True).splitlines()})
 S16={l.split()[2]:int(l.split()[0],16) for l in subprocess.check_output(['nm','t/v16.elf'],text=True).splitlines()}; v16=open('t/v16.bin','rb').read()
 r1=A(f'mov eax, dword ptr [esp+4]; cmp dword ptr [eax+0x70], -1; jne go; ret; go: sub esp, 0x20; mov ecx, dword ptr [0x68bbf8]; jmp 0x422309',R1); R2=R1+len(r1)
 r2=A(f'mov eax, dword ptr [esp+4]; test byte ptr [eax+0x61], 1; je go; ret; go: push esi; push edi; push 8; push 0x66b830; jmp 0x419bd9',R2); R3=R2+len(r2)
@@ -196,7 +198,7 @@ R6=R5+len(r5)  # camion nou in timpul jocului: motorul porneste (in MP astepta s
 r6=A('push dword ptr [esp+4]; call 0x5313f0; mov eax, dword ptr [esp+4]; mov eax, dword ptr [eax+0x5460]; test eax, eax; je e; mov byte ptr [eax+0x2700], 2; e: ret 4',R6)
 R7=R6+len(r6); RV=0x77eff8  # camionul jucatorului: marcat de proprietar; celalalt PC ii tine pozitia la zi (era inghetata la start)
 r7=A(f'''pushad; cmp byte ptr [0x68c27c], 0; je o; lea ebx, [ecx-0x10]; cmp dword ptr [ecx+0x174], 0; jne r
-mov eax, dword ptr [0x6d0fd8]; cmp ebx, dword ptr [eax+0x268]; jne o
+mov eax, dword ptr [0x6d0fd8]; cmp ebx, dword ptr [eax+0x268]; jne o; push ebx; call {S17['tick_']}; pop eax
 mov eax, dword ptr [0x77efbc]; and eax, 7; cmp eax, 3; jne n; push ebx; call {S16['ann_']}; pop eax
 n: mov eax, dword ptr [0x77efbc]; and eax, 63; cmp eax, 13; jne g; push ebx; call {S16['give_']}; pop eax
 g: mov eax, dword ptr [0x77efbc]; and eax, 15; cmp eax, 7; jne o; cmp dword ptr [0x77eff0], 0; jne o
@@ -209,9 +211,10 @@ fld dword ptr [ebx+0x228]; fstp qword ptr [edi+0x138]; fld dword ptr [ebx+0x22c]
 o: popad; jmp {S13['hsig']}''',R7); R8=R7+len(r7)
 r8=A(f'cmp dword ptr [esp+4], -1; jne e; cmp byte ptr [0x68c27c], 0; je e; cmp dword ptr [edx+0x5c], 1; jne e; mov eax, dword ptr [{RV}]; mov dword ptr [esp+4], eax; e: jmp 0x5e4980',R8)
 R9=R8+len(r8)  # masina reanuntata exista deja aici: nimic de facut
-r9=A(f'cmp esi, 0x384; jne c; mov eax, dword ptr [ebp+0x90]; cmp eax, 0x45564947; je q; cmp eax, 0x21544f47; je q; cmp eax, 0x4b4f5452; jne c; push dword ptr [ebp+0xa0]; lea ecx, [ebx+0x1f28]; call 0x5c2840; test eax, eax; jne 0x5c50c0; jmp c; q: push ebp; call {S16['recv_']}; pop eax; jmp 0x5c50c0; c: cmp esi, 0x384; jmp 0x5c50d8',R9); was(0x1c50d2,'81fe84030000')
+r9=A(f"cmp esi, 0x384; jne c; push ebp; call {S17['msg_']}; pop ecx; test eax, eax; jne 0x5c50c0; c: cmp esi, 0x384; jmp 0x5c50d8",R9); was(0x1c50d2,'81fe84030000')
 RR=r1+r2+r3+r4+r5+r6+r7+r8+r9; print('RR pana la',hex(R1+len(RR))); assert not any(O[0x26a300:0x26a300+len(v16)]) and 0x26a300+len(v16)<=0x26b000; print('liber R',0x626c04-R1-len(RR)); was(0x129cc8,A('call 0x5e4980',0x529cc8).hex()); was(0x16f5d7,A('call 0x5313f0',0x56f5d7).hex()); was(0x126f32,A('call 0x5313f0',0x526f32).hex()); assert R1+len(RR)<=0x626c04; was(0x5e0c2,'e8d9affbff'); was(0x22300,'83ec208b0df8bb6800'); was(0x19bd0,'56576a086830b86600'); was(0x21e4b,'e8004e0200'); was(0x2268fe,'505351')
 # --- v14: masina din trafic care sta pe loc peste 30 s (pe o raza de 8 m) e stearsa; jocul creeaza alta in alta parte
+PE=0x120; SO=0x218+200; was(PE+6,'0500'); was(PE+0x50,'00c03b00'); was(SO,'00'*80); was(0x174dfe,A('call 0x4d2a90',0x574dfe).hex()); was(0x1ea940,'8b44240453'); was(0x16c550,'a1005c6900'); was(0x1b62b2,'a16cf87100'); was(0x1d3b40,'a14cf87100'); was(0x1dcb03,'8b8648010000'); was(0x1282a3,A('call 0x5271c0',0x5282a3).hex()); was(0x11a41b,'8b86e802000048'); was(0x11a43a,'8b86e8020000'); was(0x119be0,'a1f4db6c00'); was(0x119c20,'a18cd26c00')
 K=0x66a2d8; assert not any(O[0x26a2d8:0x26a2e0]) and len(vr)<=8; SL=0x77eb20
 Q1,Q2,Q3,Q4=(0x4e4d40+346-85,0x51a2a2,0x4e98d4,0x4e9aef); Q1=max(Q1,LR+len(lr))
 q1=A(f'''pushad; cmp byte ptr [0x68c27c], 0; je out; call 0x401000; mov esi, dword ptr [0x68a8f0]; mov edi, esi
@@ -293,10 +296,18 @@ P=[(R1-0x400000,RR,'Cod nou: masinile de vanzare ale celuilalt calculator (funct
 (0x173B53,pad(A(f'jmp {SR}',0x573b53),12),'F2: sortarea clasamentului se opreste sigur; la egalitate jucatorii umani sunt primii'),
 (0xE4D40,va,'Cod nou: semiremorci, panou (functie nefolosita)'),
 (0x190C23,pad(A(f'jmp {PR}',0x590c23),20),'Copiile de pe celalalt calculator se ciocnesc doar daca sunt camioane sau masini, nu remorci sau tomberoane'),
-(0x11A1EA,pad(A(f'call {CT}',0x51a1ea),6),'Meniul de multiplayer: poze pentru camioane'),
-(0x11A29D,A(f'jmp {DR}',0x51a29d),'Meniul de multiplayer: desenul masinii alese'),
-(0x11A42C,b'\x14','20 de masini in loc de 11 (inapoi)'),(0x11A441,b'\x14','20 de masini in loc de 11 (inainte)'),
-(0x119BF5,struct.pack('<I',RD),'Tipul masinii alese'),(0x119C42,struct.pack('<I',RD+80),'Datele masinii alese'),(0x119C97,struct.pack('<I',RD+80),'Datele masinii alese (mesaj)'),
+(0x11A1EA,pad(A(f"jmp {S17['s_init']}",0x51a1ea),6),'Meniul de multiplayer: poze, progres salvat, pozitia de pornire'),
+(0x11A29D,A(f"jmp {S17['s_draw']}",0x51a29d),'Meniul de multiplayer: desenul masinii alese'),
+(0x11A41B,A(f"jmp {S17['s_left']}",0x51a41b),'Meniul de multiplayer: sageata stanga'),(0x11A43A,A(f"jmp {S17['s_right']}",0x51a43a),'Meniul de multiplayer: sageata dreapta'),
+(0x119BE0,A(f"jmp {S17['name_']}",0x519be0),'Modelul ales sau cel salvat'),(0x119C20,A(f"jmp {S17['tech_']}",0x519c20),'Datele modelului ales'),
+(0x174DFE,A(f"call {S17['hud_']}",0x574dfe),'Ecranul de condus: distanta pana la coleg'),
+(0x1D3B40,A(f"jmp {S17['s_flip']}",0x5d3b40),'In fundal nu se afiseaza imaginea'),
+(0x1EA940,A(f"jmp {S17['s_scene']}",0x5ea940),'In fundal nu se deseneaza scena'),(0x16C550,A(f"jmp {S17['s_over']}",0x56c550),'In fundal nu se deseneaza panourile'),(0x1B62B2,A(f"call {S17['s_lost']}",0x5b62b2),'In fundal nu se refac imaginile pierdute'),
+(0x1DCB03,pad(A(f"call {S17['s_idle']}",0x5dcb03),6),'Alt+Tab: in multiplayer jocul merge mai departe in fundal'),
+(0x1282A3,A('xor eax, eax; nop; nop; nop',0x5282a3),'Fara filmul de la pornire'),
+(PE+6,struct.pack('<H',7),'Doua sectiuni noi: cod si date pentru v17'),(PE+0x50,struct.pack('<I',0x3C1000),'Marimea programului in memorie'),
+(SO,struct.pack('<8s8I',b'.kotr',len(QOL),0x3BC000,len(O)-len(O0),len(O0),0,0,0,0x60000020)+struct.pack('<8s8I',b'.kotrd',0x1000,0x3C0000,0,0,0,0,0,0xC0000080),'Descrierea sectiunilor noi'),
+(len(O0),QOL.ljust(len(O)-len(O0),b'\0'),'Cod nou: v17'),
 (0x173B5F,pad(A(f'jmp {LR}',0x573b5f),6),'F2: cu mai mult de 10 concurenti, ies din lista ultimii AI, nu jucatorii'),
 (LR-0x400000,lr,'Cod nou: lista F2 (functie nefolosita)'),
 (0x213AF,pad(A(f'jmp {TS}',0x4213af),13),'Trafic: cand jucatorii sunt la sub 350 m, il creeaza un singur calculator'),
@@ -314,7 +325,7 @@ assert not any(O[0x249e7c:0x249e7c+len(blob)])
 L=[]
 for o,b,w in P: L.append(dict(offset='%X'%o,old=O[o:o+len(b)].hex().upper(),new=b.hex().upper(),why=w)); d[o:o+len(b)]=b
 def mk():
-    u=Uc(UC_ARCH_X86,UC_MODE_32); u.mem_map(0x400000,0x400000); u.mem_write(0x401000,bytes(d[0x1000:0x24a000])); u.mem_map(0x10000,0x10000); return u
+    u=Uc(UC_ARCH_X86,UC_MODE_32); u.mem_map(0x400000,0x400000); u.mem_write(0x401000,bytes(d[0x1000:0x24a000])); u.mem_write(0x7bc000,bytes(d[len(O0):])); u.mem_map(0x10000,0x10000); return u
 W=lambda u,a,f,*v: u.mem_write(a,struct.pack(f,*v)); R=lambda u,a,f: struct.unpack(f,u.mem_read(a,struct.calcsize(f)))
 for mp,st in ((0,0),(1,0),(1,1)):
     u=mk(); W(u,0x68c27c,'B',mp); W(u,0x68c280,'<I',st); W(u,0x68a900,'<3d',-3022.5,-4615.0,20.0); W(u,0x68c0b8,'<I',7)
@@ -361,7 +372,7 @@ from capstone import *
 md=Cs(CS_ARCH_X86,CS_MODE_32)
 for a in (0x46d8d9,0x46d9da,0x46d975): print('\n'.join(f'{i.address:x} {i.mnemonic} {i.op_str}' for i in list(md.disasm(bytes(d[a-0x400000:a-0x400000+30]),a))[:3]))
 sha=lambda b: hashlib.sha256(b).hexdigest().upper()
-json.dump(dict(version='v16',original_sha256=sha(O),patched_sha256=sha(bytes(d)),patches=L),open('king-of-the-road-mp/mod/patch.json','w'),indent=2)
+json.dump(dict(version='v17',original_sha256=sha(O0),patched_size=len(O),patched_sha256=sha(bytes(d)),patches=L),open('king-of-the-road-mp/mod/patch.json','w'),indent=2)
 open('t/expect.exe','wb').write(d); print('cave used',len(blob))
 
 def jump(start,regs,mem,stops):
@@ -440,7 +451,7 @@ for ret in (0x23000,0):
 
 # ---- v9: bucla reala de cadru 0x5E17BF..0x5E1887 cu o lume, un meniu si un ecran false
 def frame(exe,mp,shot,wflags,order,n=3):
-    u=Uc(UC_ARCH_X86,UC_MODE_32); u.mem_map(0x400000,0x400000); u.mem_write(0x401000,exe[0x1000:0x24a000]); u.mem_map(0x10000,0x10000); u.mem_map(0x20000,0x20000)
+    u=Uc(UC_ARCH_X86,UC_MODE_32); u.mem_map(0x400000,0x400000); u.mem_write(0x401000,exe[0x1000:0x24a000]); u.mem_write(0x7bc000,bytes(exe[0x2c7000:])); u.mem_map(0x10000,0x10000); u.mem_map(0x20000,0x20000)
     app,wo,me,scr=0x20000,0x21000,0x22000,0x23000; log=[]
     names={wo:'lume',me:'meniu',scr:'ecran',app:'app'}
     for k,o in enumerate((app,wo,me,scr)):
