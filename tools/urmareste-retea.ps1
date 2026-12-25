@@ -1,5 +1,5 @@
 # Pornit de joaca.ps1: cat ruleaza jocul, arata in fereastra ce scrie jocul in net.log despre conexiune. Doar citeste.
-param([Parameter(Mandatory)]$Game, [Parameter(Mandatory)][string]$Out, [Parameter(Mandatory)][string]$Net)
+param([Parameter(Mandatory)]$Game, [Parameter(Mandatory)][string]$Out, [string]$Net = (Join-Path (Split-Path -Parent $Out) 'net.log'))
 $ErrorActionPreference = 'SilentlyContinue'
 function Log([string]$Text) { Add-Content -LiteralPath $Out -Value ((Get-Date -Format 'HH:mm:ss') + ' ' + $Text) -Encoding UTF8 }
 function Say([string]$Text, [string]$Color = 'Gray') { Write-Host ((Get-Date -Format 'HH:mm:ss') + '  ' + $Text) -ForegroundColor $Color; Log $Text }
