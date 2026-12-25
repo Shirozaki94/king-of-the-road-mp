@@ -1,5 +1,13 @@
 # Changelog
 
+## v17.3 (2026-12-25)
+- **Benzina se consumă și în multiplayer.** Jocul original oprea consumul în multiplayer (0x4CF35E), gândit pentru curse scurte. Cu rezervorul gol, motorul se oprește; ESC → 911 repune camionul pe drum cu 30% benzină, contra cost (~$2.100 în test).
+- **Harta mare nu mai sacadează:** cele ~25 de pictograme și numele se desenează pe un strat refăcut la 200 ms și afișat dintr-o bucată. Harta mare adăuga 37-46 ms pe cadru, acum ~12 ms (single-player cu `ddraw.dll` de la GOG, fără placă video).
+- Textul „COLEG” se mută la dreapta când harta e deschisă.
+- Rândul din `warn.log` arată și starea hărții (0 = închisă, altfel deschisă) și benzina.
+- Benzina nu se salvează: CONTINUĂ pornește cu rezervorul plin.
+- Testat sub Wine: consum la ambii, rezervor gol, 911, harta în multiplayer, altă fereastră cu harta deschisă, 5 minute de taste la întâmplare, ieșire la meniu și joc nou pe grafica GOG. Netestat: alimentarea la benzinărie.
+
 ## v17.2 (2026-12-25)
 - **Frame drop la porțile de marfă:** jocul desena fiecare literă separat, iar cu grafica de la GOG fiecare literă costă. Panoul ORDER are 50-90 de litere pe cadru. Acum un text se compune o dată și se afișează dintr-o bucată (de la ~95 la ~10 operații pe cadru). Se aplică la toate textele: panouri, F2, F3, textul „COLEG”, și în single-player.
 - Măsurat în single-player cu `ddraw.dll` de la GOG, timp de procesor pe cadru cu panoul deschis: 119-135 ms în v17.1, 74-77 ms acum. Fără panou: 51-71 ms la amândouă. Mediul de test nu are placă video, deci contează raportul, nu cifrele.

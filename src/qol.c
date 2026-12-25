@@ -128,7 +128,7 @@ static void fps_(char*lv){
   if(bg_||!PT||t-PT1>5000){ PT=PT1=t; PF=PF1=f; PM=999; return; }
   if(t-PT1>=1000){ k=(f-PF1)*1000/(t-PT1); if(k<PM){ PM=k; PX=(int)F(lv,0x228); PY=(int)F(lv,0x22C); } PT1=t; PF1=f; }
   if(t-PT>=10000){
-    sprintf_(b,"cadre/s %d, minim %d la %d %d",(int)((f-PF)*1000/(t-PT)),PM,PX,PY);
+    sprintf_(b,"cadre/s %d, minim %d la %d %d, harta %d, benzina %d%%",(int)((f-PF)*1000/(t-PT)),PM,PX,PY,I(I(0x6CDBCC,0),0x50C),I(lv,0x5460)?(int)(F(I(lv,0x5460),0x3F14)*100):-1);
     ((void(*)(char*,int))0x5D2250)(b,0); PT=t; PF=f; PM=999;
   }
 }
@@ -184,7 +184,7 @@ USED void hud_(int s){
   x=RP[0]-F(lv,0x228); y=RP[1]-F(lv,0x22C); f=&F(lv,0x204+12); z=x*f[0]+y*f[1]; c=x*f[1]-y*f[0];
   w=z>0&&c<d*0.38f&&c>d*-0.38f?"INAINTE":z<0&&c<d*0.38f&&c>d*-0.38f?"IN SPATE":c>0?"DREAPTA":"STANGA";
   m=(int)d; if(m<1000) sprintf_(b,"COLEG %d m %s",m/10*10,w); else sprintf_(b,"COLEG %d.%d km %s",m/1000,m/100%10,w);
-  text_(s,12,56,I(0x6CDC84,0),b,6,0);
+  text_(s,I(I(0x6CDBCC,0),0x50C)?300:12,56,I(0x6CDC84,0),b,6,0);
 }
 /* Alt+Tab: prima bucla dupa pierderea ferestrei; tastele apasate atunci nu mai primesc niciodata "ridicat" */
 /* fereastra e in spate: lumea merge, desenul nu */
@@ -221,12 +221,14 @@ static txt_t TX[NTXT]; static int TS[NTXT]; static u32 TCLK;
 extern int TH width_(int,char*);
 void txt0_(int,int,int,int,int,char*,int,int);
 #define BLT(s,dr,src,sr,fl,fx) ((int STD(*)(int,void*,int,void*,u32,void*))VT(s,0x14))(s,dr,src,sr,fl,fx)
+static int LS,LW,LH,LZ,LB; static u32 LT;
 USED void tdrop_(void){                         /* inainte ca jocul sa inchida grafica */
   int i; for(i=0;i<NTXT;i++){ if(TS[i]) ((int STD(*)(int))VT(TS[i],8))(TS[i]); TS[i]=0; TX[i].font=0; }
+  if(LS) ((int STD(*)(int))VT(LS,8))(LS); LS=LZ=LB=0;
 }
-static int tnew_(void){
+static int tnew_(int w,int h){
   int d[31],key[2]={0,0},i,s=0,dd=I(0x71F86C,0); for(i=0;i<31;i++) d[i]=0;
-  d[0]=0x7C; d[1]=7; d[2]=TH_; d[3]=TW; d[26]=0x800;     /* la fel ca imaginea fontului: memorie obisnuita, nu se pierde la Alt+Tab */
+  d[0]=0x7C; d[1]=7; d[2]=h; d[3]=w; d[26]=0x800;     /* la fel ca imaginea fontului: memorie obisnuita, nu se pierde la Alt+Tab */
   if(((int STD(*)(int,void*,int*,int))VT(dd,0x18))(dd,d,&s,0)||!s) return 0;
   ((int STD(*)(int,u32,void*))VT(s,0x74))(s,8,key); return s;
 }
@@ -245,7 +247,7 @@ USED void txt_(int dst,int x,int y,int lim,int font,char*s,int col,int flag){
   }
   for(i=0;i<25;i++) fx[i]=0; fx[0]=0x64; fx[2]=0xCC0020;
   if(k<0){
-    k=b; TX[k].font=0; if(!TS[k]&&!(TS[k]=tnew_())) goto raw;
+    k=b; TX[k].font=0; if(!TS[k]&&!(TS[k]=tnew_(TW,TH_))) goto raw;
     if(BLT(TS[k],0,0,0,0x1000400,fx)) goto raw;            /* sterge cu culoarea transparenta (0) */
     for(i=0;i<30;i++) fake[i]=I(dst,i*4);
     fake[0]=TW|TH_<<16; fake[0x60/4]=0; i=BACK; BACK=TS[k]; txt0_((int)fake,8,TH_-1,lim,font,s,col,flag); BACK=i;
@@ -258,5 +260,31 @@ raw: txt0_(dst,x,y,lim,font,s,col,flag);
 }
 __asm__(".text; .globl txt0_; txt0_: subl $0xc4,%esp; jmp 0x5e97e6");
 NK void s_gfx(void){ __asm__("call tdrop_; movl 0x71f86c,%eax; jmp 0x5d7915"); }
-USED void tinv_(void){ int i; for(i=0;i<NTXT;i++) TX[i].font=0; }
+USED void tinv_(void){ int i; for(i=0;i<NTXT;i++) TX[i].font=0; LZ=0; }
 NK void s_font(void){ __asm__("push %ecx; push %edx; call tinv_; pop %edx; pop %ecx; movl 0x71f86c,%eax; ret"); }   /* un font nou: imaginile vechi nu mai sunt valabile */
+
+/* ---- harta (Tab): pictogramele si numele se deseneaza pe un strat al lor, refacut la 200 ms, apoi afisat dintr-o bucata.
+   Drumurile raman desenate la fiecare cadru. ---- */
+#define LKEYC 0xF81F
+static int lblt_(void){
+  int fx[25],i,r[4]; for(i=0;i<25;i++) fx[i]=0; fx[0]=0x64; fx[2]=0xCC0020;
+  r[0]=r[1]=0; r[2]=LW; r[3]=LH; return BLT(BACK,r,LS,r,0x1008000,fx);
+}
+USED int lay0_(int dst,int zoom){                 /* 1 = jocul deseneaza (pe strat sau direct), 0 = stratul e deja afisat */
+  int w,h,i,fx[25],key[2]; u32 t; LB=0;
+  if(bg_||!dst||!I(dst,0x74)||!BACK||!I(0x71F86C,0)) return 1;
+  w=I(dst,0)&0xFFFF; h=(I(dst,0)>>16)&0xFFFF; if(I(dst,0x60)){ w+=I(dst,0x64); h+=I(dst,0x68); }
+  if(LS&&(LW!=w||LH!=h)){ ((int STD(*)(int))VT(LS,8))(LS); LS=0; }
+  if(!LS){
+    LZ=0; if(!(LS=tnew_(w,h))) return 1; LW=w; LH=h;
+    key[0]=key[1]=LKEYC; ((int STD(*)(int,u32,void*))VT(LS,0x74))(LS,8,key);
+  }
+  t=((u32 STD(*)(void))I(0x64A4BC,0))();
+  if(LZ==zoom+1&&t-LT<200){ if(!lblt_()) return 0; LZ=0; return 1; }
+  for(i=0;i<25;i++) fx[i]=0; fx[0]=0x64; fx[20]=LKEYC;
+  if(BLT(LS,0,0,0,0x1000400,fx)){ LZ=0; return 1; }
+  LB=BACK; BACK=LS; LZ=zoom+1; LT=t; return 1;
+}
+USED void lay1_(void){ if(LB){ BACK=LB; LB=0; if(lblt_()) LZ=0; } }
+NK void s_map0(void){ __asm__("movl $0x5b5840,%eax; call *%eax; pushl 0xc(%ebp); pushl 8(%ebp); call lay0_; addl $8,%esp; testl %eax,%eax; je 1f; jmp 0x529382; 1: jmp 0x52a2fb"); }
+NK void s_map1(void){ __asm__("call lay1_; movl 0x228(%esp),%eax; jmp 0x52a1c1"); }

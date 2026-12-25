@@ -165,3 +165,9 @@ Loguri in folderul jocului: `aimsg.log`, `warn.log`, `ht2_gog.log`. De la v4, li
 - Rămân pe calea originală: textele de o literă, cele cu rând nou, peste 63 de litere sau ieșite din ecran.
 - Imaginile se eliberează la închiderea graficii (0x5D7910) și se refac la un font nou (0x5E8806).
 - `warn.log` primește la 10 secunde „cadre/s MEDIA, minim MINIM la X Y” (cea mai proastă secundă și locul ei). Nu se scrie cât jocul e în fundal.
+
+## Benzina și harta, din v17.3
+- Fizica (+0x5460): +0x2760 pornește consumul (citit doar la 0x4FFE84), nivelul e la +0x3F14 (0-1), +0x1B24 starea motorului. 0x4CF35E punea +0x2760 = 0 când rolul (+0x524) nu era 0.
+- Harta: 0x528FD0(obiect, mărită), stare la [0x6CDBCC]+0x50C (0 = închisă). Drumurile sunt desenate până la 0x52937D, pictogramele și numele de la 0x529382 la 0x52A1BA. Obiectul are decalaj de 50 pe verticală (+0x60/+0x68).
+- 0x5B8030(obiect, x, y, imagine, mod) desenează o pictogramă cu un Blt în 0x71F85C.
+- Cu panoul ORDER deschis, oprirea lui completă nu mai schimbă timpul pe cadru (`disec.sh`): după v17.2, costul rămas la porți nu vine din panou.
