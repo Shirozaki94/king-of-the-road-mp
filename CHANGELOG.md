@@ -1,5 +1,14 @@
 # Changelog
 
+## v17.4 (2026-12-25)
+Verificate toate cele ~100 de locuri unde jocul se poartă altfel în multiplayer. Ce ține de regulile jocului e acum ca în single-player:
+- După livrare apare foaia „The order is executed” (marfă avariată, penalizare, plată, total).
+- F4 (My Company) se deschide și în multiplayer, fără pauză.
+- Reparația din panoul de service se plătește; înainte era gratis.
+- CONTINUĂ păstrează benzina, avariile și uzura, cu aceleași funcții ca salvarea din single-player (0x546140 / 0x546010). Fișierele vechi `mp_save.dat` merg mai departe. Se salvează la 10 secunde.
+- Rămân diferite: salvarea și încărcarea din meniu (F8, F9, SAVE, LOAD, RESTART), pauza, licențele, angajații, marfa și poziția după repornire, marfa nesincronizată între jucători, cursa pe circuit, filmulețele.
+- Testat sub Wine: foaia (afișată din memorie, nu printr-o livrare condusă), F4, salvarea și reluarea stării, un fișier vechi, 5 minute de taste la întâmplare, single-player pe grafica GOG. Netestat: plata reparației în service, o livrare condusă până la capăt cu versiunea asta.
+
 ## v17.3 (2026-12-25)
 - **Benzina se consumă și în multiplayer.** Jocul original oprea consumul în multiplayer (0x4CF35E), gândit pentru curse scurte. Cu rezervorul gol, motorul se oprește; ESC → 911 repune camionul pe drum cu 30% benzină, contra cost (~$2.100 în test).
 - **Harta mare nu mai sacadează:** cele ~25 de pictograme și numele se desenează pe un strat refăcut la 200 ms și afișat dintr-o bucată. Harta mare adăuga 37-46 ms pe cadru, acum ~12 ms (single-player cu `ddraw.dll` de la GOG, fără placă video).

@@ -171,3 +171,9 @@ Loguri in folderul jocului: `aimsg.log`, `warn.log`, `ht2_gog.log`. De la v4, li
 - Harta: 0x528FD0(obiect, mărită), stare la [0x6CDBCC]+0x50C (0 = închisă). Drumurile sunt desenate până la 0x52937D, pictogramele și numele de la 0x529382 la 0x52A1BA. Obiectul are decalaj de 50 pe verticală (+0x60/+0x68).
 - 0x5B8030(obiect, x, y, imagine, mod) desenează o pictogramă cu un Blt în 0x71F85C.
 - Cu panoul ORDER deschis, oprirea lui completă nu mai schimbă timpul pe cadru (`disec.sh`): după v17.2, costul rămas la porți nu vine din panou.
+
+## Diferențe față de single-player, din v17.4
+- Rolul e la [0x6CDBCC]+0x524 (0 = single-player). Verificările care țin de reguli, scoase: 0x5975BB (F4), 0x521F64 (plata reparației în service), 0x4D7F24 și 0x4D7F6F (foaia de livrare).
+- Evenimentele AI ajung la 0x4D7610(jucător, cod, date); codul 11 = comandă încheiată. Foaia e mesajul de tip 5 al obiectului [0x6F2390] (+0x3C tip, +0x34/+0x38 valori), cu sumele la 0x6F23E0/0x6F23E4.
+- Starea vehiculului: 0x546140(vehicul, float[49]) o citește, 0x546010 o pune înapoi: caroserie (9), alte 5, uzură (27), kilometri, benzină etc.
+- `mp_save.dat` versiunea 2 („TSV2”): cei 68 de octeți vechi + cele 49 de valori.

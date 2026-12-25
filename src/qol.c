@@ -13,7 +13,9 @@ int bg_;
 #define MP (*(volatile u8*)0x68C27C)
 #define NLIST 21
 #define CONT 21                                 /* pozitia CONTINUA */
-#define SAVE_ID 0x31565354                      /* 'TSV1' */
+#define SAVE_ID1 0x31565354                     /* 'TSV1': fara starea vehiculului */
+#define SAVE_ID 0x32565354                      /* 'TSV2' */
+#define NST 49                                  /* starea vehiculului, exact ce salveaza jocul in single-player: caroserie, uzura, benzina */
 #define KORT 0x4B4F5452
 #define GIVE 0x45564947
 #define GOT 0x21544F47
@@ -29,7 +31,9 @@ extern void TH ctor(void*); extern void TH fill(void*,int,void*,int); extern voi
 #define CLOSE ((int STD(*)(int))I(0x64A240,0))
 
 #define SLEEP ((void STD(*)(u32))I(0x64A298,0))
-typedef struct { int id; double money; char model[32], tech[24]; } save_t;
+typedef struct { int id; double money; char model[32], tech[24]; float st[NST]; } save_t;
+extern void TH vget_(char*,float*); extern void TH vset_(char*,float*);
+static int stok_(const float*f){ int i; for(i=0;i<NST;i++) if(!(f[i]>-1e7f&&f[i]<1e7f)) return 0; return 1; }
 static save_t SV,NEW;                           /* cel de pe disc, starea la inceputul unui joc nou */
 static int HAVE,PEND,ON,FRESH,PICS[4][6],GKEY,RT; static float RP[2];
 static const char FILE1[]="mp_save.dat",FILE2[]="mp_save_vechi.dat";
@@ -52,7 +56,7 @@ static void load_(void){
   int f,k; u32 n=0; save_t s; HAVE=0;
   f=CREATE(FILE1,0x80000000u,1,0,3,0,0); if(f==-1) return;
   k=READ(f,&s,sizeof s,&n,0); CLOSE(f);
-  if(!k||n!=sizeof s||s.id!=SAVE_ID||s.model[31]||s.tech[23]||!(s.money>=-1e9&&s.money<=1e12)||!s.model[0]) return;
+  if(!k||!(n==sizeof s&&s.id==SAVE_ID&&stok_(s.st))&&!(n==68&&s.id==SAVE_ID1)||s.model[31]||s.tech[23]||!(s.money>=-1e9&&s.money<=1e12)||!s.model[0]) return;
   SV=s; HAVE=1;
 }
 static int store_(const char*name,const save_t*s){
@@ -110,9 +114,14 @@ static int state_(char*n,save_t*s){
   int o=I(n,0x204),t=I(0x68BF38,0),x; if(bad_(o)||bad_(t)) return 0;
   if((u32)I(o,4)>=(u32)((I(0x68BF3C,0)-t)>>2)) return 0;
   x=I(t,I(o,4)*4); if(bad_(x)||bad_(I(x,8))||bad_(I(x,0x14))||bad_(I(I(x,8),0xC))) return 0;
-  s->id=SAVE_ID; s->money=D(n,0x88); copy_(s->model,(char*)I(I(x,8),0xC),32); copy_(s->tech,(char*)I(x,0x14),24); return 1;
+  s->id=SAVE_ID; for(x=0;x<NST;x++) s->st[x]=0; x=I(t,I(o,4)*4); s->money=D(n,0x88); copy_(s->model,(char*)I(I(x,8),0xC),32); copy_(s->tech,(char*)I(x,0x14),24); return 1;
 }
 static int equal_(const save_t*a,const save_t*b){ return a->money==b->money&&same_(a->model,b->model); }
+static u32 STT;
+static int worn_(const save_t*a,const save_t*b){   /* benzina sau avariile s-au schimbat, cel mult o salvare la 10 s */
+  int i; if(((u32 STD(*)(void))I(0x64A4BC,0))()-STT<10000) return 0;
+  for(i=0;i<NST;i++) if(a->st[i]!=b->st[i]) return 1; return 0;
+}
 static char* other_(void){                      /* camionul celuilalt, daca e incarcat aici */
   char*e; int k=RVN-100000; if((u32)k>=500) return 0;
   e=(char*)I(I(0x695C00,0),0x2C0+400); if(!e) return 0; e=(char*)I(e,k*4); if(!e||I(e,0)!=1) return 0;
@@ -137,14 +146,17 @@ USED void tick_(char*lv){
   if(bad_((int)n)||n==(char*)I(0x68A8F0,0)||I(n,0x5C)!=1) return;
   fps_(lv);
   if(PEND){
-    if(PEND==1){ money_(n,SV.money); sprintf_(b,"CONTINUI CU $%d",(int)SV.money); toast_(b); }
+    if(PEND==1){ money_(n,SV.money); if(SV.id==SAVE_ID&&I(lv,0x5460)) vset_(lv,SV.st); sprintf_(b,"CONTINUI CU $%d",(int)SV.money); toast_(b); }
     else if(state_(n,&NEW)) FRESH=1;
     PEND=0; ON=1;
   }
   if((o=other_())){ RP[0]=F(o,0x228); RP[1]=F(o,0x22C); RT=FRAME|1; }
-  if(ON&&(FRAME&127)==5&&state_(n,&s)&&!(FRESH&&equal_(&s,&NEW))&&!(HAVE&&!FRESH&&equal_(&s,&SV))){
-    if(FRESH&&HAVE) store_(FILE2,&SV);          /* joc nou: progresul vechi ramane in mp_save_vechi.dat */
-    if(store_(FILE1,&s)){ SV=s; HAVE=1; FRESH=0; I(I(0x6CDBF4,0),0x328)=CONT; }  /* la urmatoarea partida, meniul porneste pe CONTINUA */
+  if(ON&&(FRAME&127)==5&&state_(n,&s)&&I(lv,0x5460)){
+    vget_(lv,s.st);
+    if(stok_(s.st)&&(FRESH?!equal_(&s,&NEW):!HAVE||!equal_(&s,&SV)||worn_(&s,&SV))){
+      if(FRESH&&HAVE) store_(FILE2,&SV);        /* joc nou: progresul vechi ramane in mp_save_vechi.dat */
+      if(store_(FILE1,&s)){ SV=s; HAVE=1; FRESH=0; STT=((u32 STD(*)(void))I(0x64A4BC,0))(); I(I(0x6CDBF4,0),0x328)=CONT; }  /* la urmatoarea partida, meniul porneste pe CONTINUA */
+    }
   }
   g=((volatile u8*)0x6D08A8)['G'*2];
   if(g&&!GKEY&&RT){
