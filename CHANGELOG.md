@@ -1,5 +1,9 @@
 # Changelog
 
+## v17.5 (2026-12-25)
+- JOIN caută gazda 60 de secunde, din nou la fiecare 2 secunde. Jocul original căuta o singură dată și renunța după 10 secunde cu „Server not found”.
+- Testat sub Wine: gazda pornită la 25 de secunde după JOIN (v17.4 renunță, v17.5 se conectează), sesiune normală. Netestat: Radmin VPN sau internet.
+
 ## v17.4 (2026-12-25)
 Verificate toate cele ~100 de locuri unde jocul se poartă altfel în multiplayer. Ce ține de regulile jocului e acum ca în single-player:
 - După livrare apare foaia „The order is executed” (marfă avariată, penalizare, plată, total).

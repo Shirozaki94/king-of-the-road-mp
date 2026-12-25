@@ -300,3 +300,6 @@ USED int lay0_(int dst,int zoom){                 /* 1 = jocul deseneaza (pe str
 USED void lay1_(void){ if(LB){ BACK=LB; LB=0; if(lblt_()) LZ=0; } }
 NK void s_map0(void){ __asm__("movl $0x5b5840,%eax; call *%eax; pushl 0xc(%ebp); pushl 8(%ebp); call lay0_; addl $8,%esp; testl %eax,%eax; je 1f; jmp 0x529382; 1: jmp 0x52a2fb"); }
 NK void s_map1(void){ __asm__("call lay1_; movl 0x228(%esp),%eax; jmp 0x52a1c1"); }
+
+/* JOIN: jocul cauta gazda o singura data si renunta dupa 10 s. Acum cauta din nou la 2 s, timp de 60 s. */
+USED const double jmax_=60000.0, jpas_=2000.0;

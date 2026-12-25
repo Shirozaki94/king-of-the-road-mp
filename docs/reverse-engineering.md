@@ -177,3 +177,7 @@ Loguri in folderul jocului: `aimsg.log`, `warn.log`, `ht2_gog.log`. De la v4, li
 - Evenimentele AI ajung la 0x4D7610(jucător, cod, date); codul 11 = comandă încheiată. Foaia e mesajul de tip 5 al obiectului [0x6F2390] (+0x3C tip, +0x34/+0x38 valori), cu sumele la 0x6F23E0/0x6F23E4.
 - Starea vehiculului: 0x546140(vehicul, float[49]) o citește, 0x546010 o pune înapoi: caroserie (9), alte 5, uzură (27), kilometri, benzină etc.
 - `mp_save.dat` versiunea 2 („TSV2”): cei 68 de octeți vechi + cele 49 de valori.
+
+## Căutarea gazdei, din v17.5
+- 0x518F40 (stare 2, client): limita totală de la 0x518F7B, apoi „Server not found”. 0x5C3320 caută sesiunea cel mult o dată la intervalul de la 0x5C33A6. Ambele foloseau constanta 10000 ms de la 0x64A5E0.
+- Căutarea e `EnumSessions` (0x60151C, timeout implicit, flaguri 0x81). „Please wait” = încă se caută; „You are connected. Please wait” = conectat, așteaptă gazda.

@@ -214,7 +214,7 @@ R9=R8+len(r8)  # masina reanuntata exista deja aici: nimic de facut
 r9=A(f"cmp esi, 0x384; jne c; push ebp; call {S17['msg_']}; pop ecx; test eax, eax; jne 0x5c50c0; c: cmp esi, 0x384; jmp 0x5c50d8",R9); was(0x1c50d2,'81fe84030000')
 RR=r1+r2+r3+r4+r5+r6+r7+r8+r9; print('RR pana la',hex(R1+len(RR))); assert not any(O[0x26a300:0x26a300+len(v16)]) and 0x26a300+len(v16)<=0x26b000; print('liber R',0x626c04-R1-len(RR)); was(0x129cc8,A('call 0x5e4980',0x529cc8).hex()); was(0x16f5d7,A('call 0x5313f0',0x56f5d7).hex()); was(0x126f32,A('call 0x5313f0',0x526f32).hex()); assert R1+len(RR)<=0x626c04; was(0x5e0c2,'e8d9affbff'); was(0x22300,'83ec208b0df8bb6800'); was(0x19bd0,'56576a086830b86600'); was(0x21e4b,'e8004e0200'); was(0x2268fe,'505351')
 # --- v14: masina din trafic care sta pe loc peste 30 s (pe o raza de 8 m) e stearsa; jocul creeaza alta in alta parte
-PE=0x120; SO=0x218+200; was(PE+6,'0500'); was(PE+0x50,'00c03b00'); was(SO,'00'*80); was(0x174dfe,A('call 0x4d2a90',0x574dfe).hex()); was(0x1ea940,'8b44240453'); was(0x16c550,'a1005c6900'); was(0x1b62b2,'a16cf87100'); was(0x1d3b40,'a14cf87100'); was(0x0cf35e,'7508'); was(0x1975bb,'7559'); was(0x121f64,'7549'); was(0x0d7f24,'0f8599000000'); was(0x0d7f6f,'7552'); was(0x12937d,'e8bec40800'); was(0x12a1ba,'8b842428020000'); was(0x1e97e0,'81ecc4000000'); was(0x1d7910,'a16cf87100'); was(0x1e8806,'a16cf87100'); was(0x1dcb03,'8b8648010000'); was(0x1282a3,A('call 0x5271c0',0x5282a3).hex()); was(0x11a41b,'8b86e802000048'); was(0x11a43a,'8b86e8020000'); was(0x119be0,'a1f4db6c00'); was(0x119c20,'a18cd26c00')
+PE=0x120; SO=0x218+200; was(PE+6,'0500'); was(PE+0x50,'00c03b00'); was(SO,'00'*80); was(0x174dfe,A('call 0x4d2a90',0x574dfe).hex()); was(0x1ea940,'8b44240453'); was(0x16c550,'a1005c6900'); was(0x1b62b2,'a16cf87100'); was(0x1d3b40,'a14cf87100'); was(0x0cf35e,'7508'); was(0x118f7d,'e0a56400'); was(0x1c33a8,'e0a56400'); was(0x1975bb,'7559'); was(0x121f64,'7549'); was(0x0d7f24,'0f8599000000'); was(0x0d7f6f,'7552'); was(0x12937d,'e8bec40800'); was(0x12a1ba,'8b842428020000'); was(0x1e97e0,'81ecc4000000'); was(0x1d7910,'a16cf87100'); was(0x1e8806,'a16cf87100'); was(0x1dcb03,'8b8648010000'); was(0x1282a3,A('call 0x5271c0',0x5282a3).hex()); was(0x11a41b,'8b86e802000048'); was(0x11a43a,'8b86e8020000'); was(0x119be0,'a1f4db6c00'); was(0x119c20,'a18cd26c00')
 K=0x66a2d8; assert not any(O[0x26a2d8:0x26a2e0]) and len(vr)<=8; SL=0x77eb20
 Q1,Q2,Q3,Q4=(0x4e4d40+346-85,0x51a2a2,0x4e98d4,0x4e9aef); Q1=max(Q1,LR+len(lr))
 q1=A(f'''pushad; cmp byte ptr [0x68c27c], 0; je out; call 0x401000; mov esi, dword ptr [0x68a8f0]; mov edi, esi
@@ -304,6 +304,7 @@ P=[(R1-0x400000,RR,'Cod nou: masinile de vanzare ale celuilalt calculator (funct
 (0x1D3B40,A(f"jmp {S17['s_flip']}",0x5d3b40),'In fundal nu se afiseaza imaginea'),
 (0x1EA940,A(f"jmp {S17['s_scene']}",0x5ea940),'In fundal nu se deseneaza scena'),(0x16C550,A(f"jmp {S17['s_over']}",0x56c550),'In fundal nu se deseneaza panourile'),(0x1B62B2,A(f"call {S17['s_lost']}",0x5b62b2),'In fundal nu se refac imaginile pierdute'),
 (0x1975BB,b'\x90\x90','F4 (My Company) merge si in multiplayer'),(0x121F64,b'\x90\x90','Reparatia din panoul de service se plateste si in multiplayer'),(0x0D7F24,b'\x90'*6,'Panoul cu rezultatul livrarii apare si in multiplayer'),(0x0D7F6F,b'\x90\x90','Panoul cu rezultatul livrarii, a doua ramura'),
+(0x118F7D,struct.pack('<I',S17['jmax_']),'JOIN: cauta gazda 60 de secunde, nu 10'),(0x1C33A8,struct.pack('<I',S17['jpas_']),'JOIN: incearca din nou la 2 secunde'),
 (0x0CF35E,b'\x90\x90','Benzina se consuma si in multiplayer'),(0x12937D,A(f"jmp {S17['s_map0']}",0x52937d),'Harta: pictograme si nume pe un strat afisat dintr-o bucata'),(0x12A1BA,pad(A(f"jmp {S17['s_map1']}",0x52a1ba),7),'Harta: afiseaza stratul'),
 (0x1E97E0,pad(A(f"jmp {S17['txt_']}",0x5e97e0),6),'Un text se afiseaza dintr-o bucata, nu litera cu litera'),(0x1D7910,A(f"jmp {S17['s_gfx']}",0x5d7910),'Imaginile textelor se elibereaza odata cu grafica'),(0x1E8806,A(f"call {S17['s_font']}",0x5e8806),'Font nou: textele se compun din nou'),
 (0x1DCB03,pad(A(f"call {S17['s_idle']}",0x5dcb03),6),'Alt+Tab: in multiplayer jocul merge mai departe in fundal'),
@@ -376,7 +377,7 @@ md=Cs(CS_ARCH_X86,CS_MODE_32)
 for a in (0x46d8d9,0x46d9da,0x46d975): print('\n'.join(f'{i.address:x} {i.mnemonic} {i.op_str}' for i in list(md.disasm(bytes(d[a-0x400000:a-0x400000+30]),a))[:3]))
 sha=lambda b: hashlib.sha256(b).hexdigest().upper()
 import sys; sys.path[:0]=['t','tools']; from pecheck import check; assert not check(bytes(d)) and len(QOL)<=0x4000,check(bytes(d)); assert int([l for l in subprocess.check_output(['objdump','-h','t/v17.elf'],text=True).splitlines() if '.qolb' in l][0].split()[2],16)<=0x4000
-json.dump(dict(version='v17.4',original_sha256=sha(O0),patched_size=len(O),patched_sha256=sha(bytes(d)),patches=L),open('king-of-the-road-mp/mod/patch.json','w'),indent=2)
+json.dump(dict(version='v17.5',original_sha256=sha(O0),patched_size=len(O),patched_sha256=sha(bytes(d)),patches=L),open('king-of-the-road-mp/mod/patch.json','w'),indent=2)
 open('t/expect.exe','wb').write(d); print('cave used',len(blob))
 
 def jump(start,regs,mem,stops):
