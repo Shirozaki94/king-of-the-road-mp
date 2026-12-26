@@ -19,3 +19,7 @@ Jocul nu e inclus.
 - `memo.sh EXE`: memoria înainte și după 5 minute de taste la întâmplare.
 - `rubber.py exe`: regulile de viteză ale șoferilor (departe și lângă jucător), rulate în emulator. `fixvit.py km/h` + `viteze.py sec`: aceleași viteze, măsurate în joc cu viteza jucătorului ținută fix.
 - `treceri.py sec`: numără mașinile AI care trec una prin alta, după calculatorul care le conduce. `copii.py`: mașinile celuilalt calculator, cum se văd aici.
+- `pilot.py` + `cursa3.py sec km/h sec_urme`: clientul ia o comandă cu oponenți și o conduce cu tastele, gazda vine după el. Învață drumurile din urmele NPC-urilor. De pornit cu un camion nou, fără `mp_save.dat`.
+- `fizprop.py sec`: câte NPC-uri de lângă celălalt jucător au fizică. `baraj.py A|B n`: camionul unui jucător în fața unui NPC. `supra.py sec`: mașini suprapuse lângă jucători. `blocaj.py A|B n`: camion intrat în altă mașină. `prof.py A|B n`: unde își pierde jocul timpul.
+- Testele care teleportează camionul (`mv.py`, `traseu.py`) nu schimbă mereu regiunea: camionul poate ajunge în afara hărții încărcate. Pentru drum lung, folosește `cursa3.py`.
+

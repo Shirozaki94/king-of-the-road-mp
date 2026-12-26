@@ -141,8 +141,54 @@ static void fps_(char*lv){
     ((void(*)(char*,int))0x5D2250)(b,0); PT=t; PF=f; PM=999;
   }
 }
+/* Un NPC are fizica doar la sub 80 m de jucatorul care il conduce si o pierde la 100-300 m: dincolo e mutat pe sine, prin orice.
+   In doi, conteaza cel mai apropiat dintre jucatori. */
+static float gap_(char*v){
+  char*o; float x,y; if(!MP||!(o=other_())) return 1e9f;
+  x=F(v,0x228)-F(o,0x228); y=F(v,0x22C)-F(o,0x22C); return x*x+y*y;
+}
+USED int fin_(char*v){ return ((int(*)(char*))0x4CEE00)(v)||gap_(v)<80.0f*80.0f; }
+USED int fout_(char*v){
+  float g; int p; if(!((int(*)(char*))0x4CEEA0)(v)) return 0;
+  g=gap_(v); if(g<100.0f*100.0f) return 0; if(g>300.0f*300.0f) return 1;
+  p=I(v,0x5460); return D(p,0x40B8)<=0.5&&D(p,0x40B8)>=-0.5&&!(I(p,0x4070)&2);
+}
+/* Traficul e sters cand e la peste 330 m de jucatorul care il conduce. Nu si daca celalalt jucator e langa el. n = nod + 8 */
+USED void mark_(char*n,int bit){
+  int k=I(n,0x4C)-100000,w,e; if(MP&&(u32)k<500&&(w=I(0x695C00,0))&&(e=I(I(w,0x2C0+400),k*4))&&I(e,0)==1&&(e=I(e,0x1C))&&gap_((char*)e)<330.0f*330.0f) return;
+  I(n,0x58)|=bit;
+}
+NK void mark0_(void){ __asm__("push %esi; push %eax; call mark_; add $8,%esp; ret"); }
+/* Soferii AI citesc locul si viteza altor masini din +0x50A0 (matrice) si +0x50DC. Doar masinile conduse aici le improspatau:
+   copiile ramaneau unde au aparut, deci NPC-urile nu le vedeau si treceau prin ele. */
+static void seen_(void){
+  char*w=(char*)I(0x695C00,0),*t,*e; int i,k; if(!w||!(t=(char*)I(w,0x2C0+400))) return;
+  for(i=0;i<500;i++){
+    if(!(e=(char*)I(t,i*4))||I(e,0)!=1||!(e=(char*)I(e,0x1C))||!I(e,0x184)) continue;
+    for(k=0;k<48;k+=4) I(e,0x50A0+k)=I(e,0x204+k);
+    for(k=0;k<12;k+=4) I(e,0x50DC+k)=I(e,0x1B0+k);
+  }
+}
+/* Doua masini intrate una in alta se tin pe loc la nesfarsit (viteza au, locul nu se schimba). Dupa 3 s de gaz pe loc,
+   ciocnirile cu masina intrata lateral in camionul meu sunt ignorate pana ne despartim. STK = obiectul fizic (vehicul + 0x10). */
+int stk_; static float KX,KY; static u32 KT;
+static void unstick_(char*lv){
+  char*t,*e,*b=0; int i; float x,y,d,m=49.0f; u32 now=((u32 STD(*)(void))I(0x64A4BC,0))();
+  if(!(t=(char*)I(I(0x695C00,0),0x2C0+400))) return;
+  if(stk_){                                      /* inca lipiti? masina poate sa fi disparut intre timp */
+    for(i=0;i<500;i++) if((e=(char*)I(t,i*4))&&I(e,0)==1&&(e=(char*)I(e,0x1C))&&(int)(e+0x10)==stk_){ x=F(e,0x228)-F(lv,0x228); y=F(e,0x22C)-F(lv,0x22C); if(x*x+y*y<100.0f) return; }
+    stk_=0; KT=now; return;
+  }
+  x=F(lv,0x228)-KX; y=F(lv,0x22C)-KY; i=I(lv,0x5460);
+  if(x*x+y*y>0.04f||!i||!*(short*)(i+0x2714)){   /* se misca sau nu apasa pe gaz */ KX=F(lv,0x228); KY=F(lv,0x22C); KT=now; return; }
+  if(now-KT<3000) return;
+  for(i=0;i<500;i++) if((e=(char*)I(t,i*4))&&I(e,0)==1&&(e=(char*)I(e,0x1C))&&e!=lv){ x=F(e,0x228)-F(lv,0x228); y=F(e,0x22C)-F(lv,0x22C); d=x*F(lv,0x210)+y*F(lv,0x214); x=y*F(lv,0x210)-x*F(lv,0x214); if(d<4.5f&&d>-4.5f&&x<3.0f&&x>-3.0f&&d*d+x*x<m){ m=d*d+x*x; b=e; } }
+  KT=now; if(b){ stk_=(int)(b+0x10); ((void(*)(char*,int))0x5D2250)("camion blocat in alta masina: eliberat",0); }
+}
+NK void pair_(void){ __asm__("movl stk_,%eax; testl %eax,%eax; je 1f; cmpl %eax,%esi; je 2f; cmpl %eax,%edi; je 2f; 1: movl $0x590c37,%eax; jmp *%eax; 2: movl $0x590d40,%eax; jmp *%eax"); }
 USED void tick_(char*lv){
   char*n=(char*)I(lv,0x509C),*o; save_t s; char b[0x98]; int i,g;
+  if(MP){ seen_(); unstick_(lv); }
   if(bad_((int)n)||n==(char*)I(0x68A8F0,0)||I(n,0x5C)!=1) return;
   fps_(lv);
   if(PEND){

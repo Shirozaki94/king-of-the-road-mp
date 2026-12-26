@@ -230,7 +230,10 @@ print('v14',len(q1),len(q2),len(q3),len(q4),hex(Q1))
 assert Q1+len(q1)<=0x4e4e9a and Q2+len(q2)<=0x51a2d0 and BA+len(vb)<=Q3 and Q3+len(q3)<=PR and Q4>=TT+len(tr) and Q4+len(q4)<=0x4e9b0e
 was(0x2129f,'a098c06800'); was(0x171681,'c783900a000000c05d00')
 was(0xd46b8,'0f8482000000'); was(0x1ab83,'7414'); was(0x1ac50,'dd05b8b66600'); was(0x1ac65,'dc0da0b66600'); was(0x1acab,'dd05c0b66600'); was(0x1acc0,'dc0da0b66600')
-P=[(0xD46B8,b'\x90\xe9','Fara rubberband: oponentul de langa jucator nu mai primeste pana la +50% viteza (in urma) sau -25% (in fata)'),
+assert pr[0x4c:0x51]==A('jmp 0x590c37',0x4e994c); pr=pr[:0x4c]+A(f"jmp {S17['pair_']}",0x4e994c)+pr[0x51:]; was(0x21282,'0bce894858'); was(0x204dff,'33c00fa2'); was(0xcf811,A('call 0x4ceea0',0x4cf811).hex()); was(0xcf836,A('call 0x4cee00',0x4cf836).hex())
+P=[(0x204DFF,b'\x90'*4,'Ceasul jocului: fara CPUID la fiecare citire (mii pe cadru in ciocniri; foarte lent in masini virtuale)'),(0x21282,A(f"call {S17['mark0_']}",0x421282),'Traficul de langa celalalt jucator nu mai e sters'),
+(0xCF836,A(f"call {S17['fin_']}",0x4cf836),'NPC-urile au fizica si langa celalalt jucator, nu doar langa cel care le conduce'),(0xCF811,A(f"call {S17['fout_']}",0x4cf811),'La fel, la pierderea fizicii'),
+(0xD46B8,b'\x90\xe9','Fara rubberband: oponentul de langa jucator nu mai primeste pana la +50% viteza (in urma) sau -25% (in fata)'),
 (0x1AB83,b'\xeb','Fara rubberband: soferii de departe nu mai preiau viteza jucatorului, raman la 50 km/h'),
 (0x1AC50,A('fld qword ptr [0x64a668]',0x41ac50),'Fara rubberband: oponentul ramas in urma nu mai primeste pana la +40% viteza'),
 (0x1AC65,pad(A('fmul qword ptr [esp+0x14]',0x41ac65),6),'La fel: viteza lui de baza este cea normala, nu a jucatorului'),
@@ -385,7 +388,7 @@ md=Cs(CS_ARCH_X86,CS_MODE_32)
 for a in (0x46d8d9,0x46d9da,0x46d975): print('\n'.join(f'{i.address:x} {i.mnemonic} {i.op_str}' for i in list(md.disasm(bytes(d[a-0x400000:a-0x400000+30]),a))[:3]))
 sha=lambda b: hashlib.sha256(b).hexdigest().upper()
 import sys; sys.path[:0]=['t','tools']; from pecheck import check; assert not check(bytes(d)) and len(QOL)<=0x4000,check(bytes(d)); assert int([l for l in subprocess.check_output(['objdump','-h','t/v17.elf'],text=True).splitlines() if '.qolb' in l][0].split()[2],16)<=0x8000
-json.dump(dict(version='v18.2',original_sha256=sha(O0),patched_size=len(O),patched_sha256=sha(bytes(d)),patches=L),open('king-of-the-road-mp/mod/patch.json','w'),indent=2)
+json.dump(dict(version='v18.3',original_sha256=sha(O0),patched_size=len(O),patched_sha256=sha(bytes(d)),patches=L),open('king-of-the-road-mp/mod/patch.json','w'),indent=2)
 open('t/expect.exe','wb').write(d); print('cave used',len(blob))
 
 def jump(start,regs,mem,stops):

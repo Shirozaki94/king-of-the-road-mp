@@ -195,3 +195,14 @@ Loguri in folderul jocului: `aimsg.log`, `warn.log`, `ht2_gog.log`. De la v4, li
 - Șoferii obișnuiți au plafon de 20 m/s (72 km/h), oponenții nu (fizică +0x4078 = 0, scris la 0x4CF863); ținta lor e 30 m/s.
 - Arcade înmulțește aderența roților cu 2 (0x67337C, citit la 0x4F493B). E setarea aleasă în meniu, neschimbată.
 - Nodurile AI ale celuilalt calculator (+0x60 bit 0x100) nu sunt mișcate (0x42D8B0) și nici actualizate prin rețea: poziția +0x138 rămâne veche. Copiile lor încărcate nu au fizică (+0x5460 = 0).
+
+## Doi jucători, din v18.3
+- Fizica NPC-urilor: 0x4CF640 cheamă 0x4CEE00 (intră: sub 80 m de vehiculul local) și 0x4CEEA0 (iese: peste 300 m, sau peste 100 m dacă merge drept pe bandă). Bitul 1 la nod +0x60 = cu fizică. Fără ea, camionul e mutat pe drum cu viteza dorită din 0x4D4660. Cârlige la 0x4CF811 și 0x4CF836.
+- Ce văd șoferii: 0x4D49F0 trece prin lista de vehicule și citește +0x50A0 (matrice) și +0x50DC (viteză). Doar 0x4CF640 le împrospăta, deci la copii rămâneau vechi. Modul le copiază din +0x204 și +0x1B0 la fiecare cadru.
+- Fizică +0x405C banda aleasă, +0x4070 bit 2 depășire, bit 8 frână, +0x4064 benzile ocupate, +0x2714 accelerația și +0x2716 frâna jucătorului (16 biți).
+- Un vehicul e încărcat doar dacă e la peste 150 m de jucător (0x68C088), ca să nu apară din senin.
+- Traficul: șters la peste 330 m încărcat (0x66B740) sau 700 m neîncărcat (0x66B748); marcajul e la 0x421282.
+- Nod +0x148 nu e viteza: valoarea crește fără limită la șoferii neîncărcați. Jocul original o folosea totuși ca viteză de bază, prin 0x66B6A0.
+- Ceasul: 0x602EA0 -> 0x603580 -> 0x604DFB (CPUID + RDTSC), chemat și la fiecare rază din scenă (0x5F1850).
+- Perechile de ciocnire: filtrul de la 0x4E9900 trece acum prin `pair_`.
+

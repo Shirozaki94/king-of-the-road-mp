@@ -1,5 +1,14 @@
 # Changelog
 
+## v18.3 (2026-12-26)
+Adaptat pentru doi jucători: multe reguli ale jocului se uitau doar la jucătorul care conduce NPC-ul, nu și la celălalt.
+- **NPC-uri „pe șine” lângă celălalt jucător.** Jocul dă fizică unui NPC la sub 80 m de jucătorul care îl conduce și i-o ia la 100-300 m; fără ea, trece prin orice. Acum contează cel mai apropiat dintre voi doi. Măsurat într-o cursă condusă: înainte 82% din NPC-urile de lângă celălalt jucător erau fără fizică, acum 0%.
+- **NPC-urile văd mașinile celuilalt calculator.** Le știau înghețate în locul unde au apărut, deci nu frânau. În probe: înainte 0 din 9 opreau în spatele camionului celuilalt, acum majoritatea frânează, iar o parte opresc.
+- **Traficul nu mai dispare de lângă tine** când celălalt e la peste 330 m. Mai dispare când celălalt trece în altă regiune, de obicei la peste 1 km.
+- **Camioane intrate unul în altul.** Se țineau pe loc la nesfârșit (defect din jocul original). Dacă apeși pe gaz 3 secunde și stai pe loc, ciocnirea cu mașina aceea se oprește până vă despărțiți.
+- **Ceasul jocului fără CPUID.** În ciocniri era citit de foarte multe ori pe cadru. În mașina virtuală de test, o îngrămădeală a trecut de la 2,5 la 26 cadre/s. Pe Windows câștigul nu e măsurat.
+- Testat sub Wine: curse conduse cu un pilot automat (clientul cu marfă și oponenți, gazda lângă el) de 11 și 9 minute, 3 minute de taste la întâmplare, pornire single-player. Netestat pe Windows. Căderea din 26 decembrie nu a fost reprodusă, deci nici confirmată ca reparată.
+
 ## v18.2 (2026-12-26)
 **Rubberband scos.** Jocul original avea două reguli ascunse, ambele legate de viteza sau locul jucătorului:
 - **Lângă jucător:** oponentul din cursă avea ținta de viteză înmulțită cu până la 1,5 dacă era în urmă (162 km/h în loc de 108) și cu până la 0,75 dacă era în față. Acum ținta rămâne 108 km/h.
