@@ -229,7 +229,14 @@ q3=A(f'je mv; fsub dword ptr [ebx+4]; fcomp dword ptr [{K+4}]; fnstsw ax; test a
 print('v14',len(q1),len(q2),len(q3),len(q4),hex(Q1))
 assert Q1+len(q1)<=0x4e4e9a and Q2+len(q2)<=0x51a2d0 and BA+len(vb)<=Q3 and Q3+len(q3)<=PR and Q4>=TT+len(tr) and Q4+len(q4)<=0x4e9b0e
 was(0x2129f,'a098c06800'); was(0x171681,'c783900a000000c05d00')
-P=[(R1-0x400000,RR,'Cod nou: masinile de vanzare ale celuilalt calculator (functie nefolosita)'),(0x22300,pad(A(f'jmp {R1}',0x422300),9),'Masina de vanzare a celuilalt: nu are loc de parcare aici, ignorata'),(0x19BD0,pad(A(f'jmp {R2}',0x419bd0),9),'La fel, la stergere'),(0x21E4B,A(f'call {R3}',0x421e4b),'La fel, la expirare'),
+was(0xd46b8,'0f8482000000'); was(0x1ab83,'7414'); was(0x1ac50,'dd05b8b66600'); was(0x1ac65,'dc0da0b66600'); was(0x1acab,'dd05c0b66600'); was(0x1acc0,'dc0da0b66600')
+P=[(0xD46B8,b'\x90\xe9','Fara rubberband: oponentul de langa jucator nu mai primeste pana la +50% viteza (in urma) sau -25% (in fata)'),
+(0x1AB83,b'\xeb','Fara rubberband: soferii de departe nu mai preiau viteza jucatorului, raman la 50 km/h'),
+(0x1AC50,A('fld qword ptr [0x64a668]',0x41ac50),'Fara rubberband: oponentul ramas in urma nu mai primeste pana la +40% viteza'),
+(0x1AC65,pad(A('fmul qword ptr [esp+0x14]',0x41ac65),6),'La fel: viteza lui de baza este cea normala, nu a jucatorului'),
+(0x1ACAB,A('fld qword ptr [0x64a668]',0x41acab),'Fara rubberband: oponentul din fata nu mai este incetinit cu pana la 40%'),
+(0x1ACC0,pad(A('fmul qword ptr [esp+0x14]',0x41acc0),6),'La fel: viteza lui de baza este cea normala, nu a jucatorului'),
+(R1-0x400000,RR,'Cod nou: masinile de vanzare ale celuilalt calculator (functie nefolosita)'),(0x22300,pad(A(f'jmp {R1}',0x422300),9),'Masina de vanzare a celuilalt: nu are loc de parcare aici, ignorata'),(0x19BD0,pad(A(f'jmp {R2}',0x419bd0),9),'La fel, la stergere'),(0x21E4B,A(f'call {R3}',0x421e4b),'La fel, la expirare'),
 (0x27AB0,b'\xc3\x90\x90\x90','Cursa pe circuit nu se mai organizeaza'),
 (0x129C06,pad(A(f"jmp {S13['hmap']}",0x529c06),6),'Harta: in multiplayer apar doar jucatorii si oponentii proprii'),
 (0x2B480,pad(A(f"jmp {S13['hgen']}",0x42b480),6),'Evenimentele de drum sunt alese doar de gazda'),
@@ -378,7 +385,7 @@ md=Cs(CS_ARCH_X86,CS_MODE_32)
 for a in (0x46d8d9,0x46d9da,0x46d975): print('\n'.join(f'{i.address:x} {i.mnemonic} {i.op_str}' for i in list(md.disasm(bytes(d[a-0x400000:a-0x400000+30]),a))[:3]))
 sha=lambda b: hashlib.sha256(b).hexdigest().upper()
 import sys; sys.path[:0]=['t','tools']; from pecheck import check; assert not check(bytes(d)) and len(QOL)<=0x4000,check(bytes(d)); assert int([l for l in subprocess.check_output(['objdump','-h','t/v17.elf'],text=True).splitlines() if '.qolb' in l][0].split()[2],16)<=0x8000
-json.dump(dict(version='v18.1',original_sha256=sha(O0),patched_size=len(O),patched_sha256=sha(bytes(d)),patches=L),open('king-of-the-road-mp/mod/patch.json','w'),indent=2)
+json.dump(dict(version='v18.2',original_sha256=sha(O0),patched_size=len(O),patched_sha256=sha(bytes(d)),patches=L),open('king-of-the-road-mp/mod/patch.json','w'),indent=2)
 open('t/expect.exe','wb').write(d); print('cave used',len(blob))
 
 def jump(start,regs,mem,stops):

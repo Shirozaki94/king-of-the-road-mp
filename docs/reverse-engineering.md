@@ -187,3 +187,11 @@ Loguri in folderul jocului: `aimsg.log`, `warn.log`, `ht2_gog.log`. De la v4, li
 - IP-ul scris la JOIN e textul de la 0x722EE8. Mesajele: 16 octeți (tip, de la, către, lungime) + date; tip 1 jucător nou, 2 plecat, 3 date, 4 semn de viață la 2 s. Fără date 20 s, legătura se închide.
 - La conectare, ambele trimit „KOTR” + versiunea; altceva e refuzat.
 - Datele inițializate (.data) nu ajung în secțiunea `.kotrd`: valorile de pornire se pun în `ninit_`.
+
+## Rubberband, din v18.2
+- Nod jucător: +0x1F0 oponent în cursa curentă (0x4772B0 pune după el bitul 0x80 la +0x60), +0x1F8 minus distanța rămasă până la destinație, +0x148 viteza medie.
+- 0x41AAA0 dă viteza (m/s) unui șofer care nu e încărcat ca vehicul: max(50 km/h, viteza medie a jucătorului de la 0x66B6A0) x (1 - avarie/2); pentru oponenți viteza jucătorului x (1 +/- 0,4 x min(diferența/300 m, 1)), minimum 35 km/h; tipul 5 x 1,3. Modificat la 0x41AB83, 0x41AC50, 0x41AC65, 0x41ACAB, 0x41ACC0.
+- 0x4D4660 dă viteza dorită a unui camion încărcat. Pentru oponenți o înmulțea cu 0,75-1,5 după diferența față de jucător (maximum la ~350 m). Sărit la 0x4D46B8.
+- Șoferii obișnuiți au plafon de 20 m/s (72 km/h), oponenții nu (fizică +0x4078 = 0, scris la 0x4CF863); ținta lor e 30 m/s.
+- Arcade înmulțește aderența roților cu 2 (0x67337C, citit la 0x4F493B). E setarea aleasă în meniu, neschimbată.
+- Nodurile AI ale celuilalt calculator (+0x60 bit 0x100) nu sunt mișcate (0x42D8B0) și nici actualizate prin rețea: poziția +0x138 rămâne veche. Copiile lor încărcate nu au fizică (+0x5460 = 0).

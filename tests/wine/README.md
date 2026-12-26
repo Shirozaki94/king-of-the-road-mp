@@ -17,3 +17,5 @@ Jocul nu e inclus.
 - `cost.py SEC`: timp de procesor pe cadru, pentru firul principal. `dd.py A|B SEC`: operații DirectDraw pe cadru, cu adresa de unde sunt cerute.
 - `panou.sh EXE`: single-player pe `ddraw.dll` de la GOG (cu `DDA=1`), măsoară cu și fără panoul ORDER, verificat pe ecran. Rulați versiunile alternativ, de cel puțin două ori: cifrele variază mult.
 - `memo.sh EXE`: memoria înainte și după 5 minute de taste la întâmplare.
+- `rubber.py exe`: regulile de viteză ale șoferilor (departe și lângă jucător), rulate în emulator. `fixvit.py km/h` + `viteze.py sec`: aceleași viteze, măsurate în joc cu viteza jucătorului ținută fix.
+- `treceri.py sec`: numără mașinile AI care trec una prin alta, după calculatorul care le conduce. `copii.py`: mașinile celuilalt calculator, cum se văd aici.

@@ -1,5 +1,13 @@
 # Changelog
 
+## v18.2 (2026-12-26)
+**Rubberband scos.** Jocul original avea două reguli ascunse, ambele legate de viteza sau locul jucătorului:
+- **Lângă jucător:** oponentul din cursă avea ținta de viteză înmulțită cu până la 1,5 dacă era în urmă (162 km/h în loc de 108) și cu până la 0,75 dacă era în față. Acum ținta rămâne 108 km/h.
+- **Departe de jucător:** toți șoferii preluau viteza medie a jucătorului când trecea de 50 km/h; oponenții primeau în plus până la +40% în urmă și -40% în față. Acum viteza este fixă: 50 km/h (65 pentru un singur tip de șoferi).
+- Valabil și în single-player, când pornești din `king_mp_open.exe`. `king.exe` rămâne neatins.
+- Măsurat în joc, cu viteza jucătorului ținută la 110 km/h: înainte 108-110 (și 142), acum 50 (și 65). Regulile pentru oponenți sunt verificate în emulator (`tests/wine/rubber.py`), nu într-o cursă jucată.
+- Rămâne nerezolvat: șoferii conduși de un calculator nu știu unde sunt cei conduși de celălalt și pot trece prin ei.
+
 ## v18.1 (2026-12-26)
 - Când jocul cade în multiplayer, scrie `crash.log`: adresa, registrele, lanțul de apeluri, poziția ta și a colegului.
 - Lansatorul strânge și ce a notat Windows despre căderi în ultimele 3 zile (`evenimente.log`). Ambele intră în arhiva prietenului.
