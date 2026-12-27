@@ -6,9 +6,9 @@ Concurenții merg cât le ține camionul, nu cu o viteză fixă.
 - **Camioane modificate.** Cam jumătate dintre șoferii de camion au motor (cuplu +40%) și frâne îmbunătățite, iar o parte cauciucuri mai bune. Jocul avea lista de îmbunătățiri pentru fiecare șofer AI, dar era mereu goală. Același șofer are mereu același camion.
 - **Fizică și departe.** Un concurent încărcat în joc conduce cu fizică la orice distanță, nu doar lângă jucători.
 - **Fără salturi de viteză.** NPC-urile fără fizică accelerează și frânează treptat, iar trecerea la fizică nu le mai taie viteza la 65 km/h.
-- **Concurenții foarte departe**, neîncărcați, merg cu 60-72 km/h, după camion (înainte 50 fix).
+- **Concurenții foarte departe**, neîncărcați, merg cu 54-73 km/h, după camion (înainte 50 fix).
 - **Traficul obișnuit** nu mai are toată lumea aceeași limită: între 61 și 86 km/h, după șofer (înainte 72).
-- Măsurat sub Wine: concurenții fac în medie 56-80 km/h, cu vârfuri de 95-122. Peste 110 km/h sunt 1% din timp, peste 130 niciodată. Netestat pe Windows.
+- Măsurat sub Wine: concurenții fac în medie 56-80 km/h, cu vârfuri de 95-122. Peste 110 km/h sunt 5% din timp, peste 130 niciodată. Netestat pe Windows.
 
 ## v18.3 (2026-12-26)
 Adaptat pentru doi jucători: multe reguli ale jocului se uitau doar la jucătorul care conduce NPC-ul, nu și la celălalt.
