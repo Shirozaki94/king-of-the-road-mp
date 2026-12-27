@@ -231,9 +231,10 @@ assert Q1+len(q1)<=0x4e4e9a and Q2+len(q2)<=0x51a2d0 and BA+len(vb)<=Q3 and Q3+l
 was(0x2129f,'a098c06800'); was(0x171681,'c783900a000000c05d00')
 was(0xd46b8,'0f8482000000'); was(0x1ab83,'7414'); was(0x1ac50,'dd05b8b66600'); was(0x1ac65,'dc0da0b66600'); was(0x1acab,'dd05c0b66600'); was(0x1acc0,'dc0da0b66600')
 assert pr[0x4c:0x51]==A('jmp 0x590c37',0x4e994c); pr=pr[:0x4c]+A(f"jmp {S17['pair_']}",0x4e994c)+pr[0x51:]; was(0x21282,'0bce894858'); was(0x204dff,'33c00fa2'); was(0xcf811,A('call 0x4ceea0',0x4cf811).hex()); was(0xcf836,A('call 0x4cee00',0x4cf836).hex())
+AIM=pad(A(f"lea eax,[ebp+0x34]; push eax; lea eax,[ebp+0x10]; push eax; push dword ptr [ebp+8]; call {S17['aim_']}; add esp,12; jmp 0x4d4740",0x4d46b6),0x8a); was(0xd0a27,A('call 0x51f7e0',0x4d0a27).hex()); was(0x1b110,A('call 0x41aaa0',0x41b110).hex()); was(0xcf1c1,'7510')
 P=[(0x204DFF,b'\x90'*4,'Ceasul jocului: fara CPUID la fiecare citire (mii pe cadru in ciocniri; foarte lent in masini virtuale)'),(0x21282,A(f"call {S17['mark0_']}",0x421282),'Traficul de langa celalalt jucator nu mai e sters'),
 (0xCF836,A(f"call {S17['fin_']}",0x4cf836),'NPC-urile au fizica si langa celalalt jucator, nu doar langa cel care le conduce'),(0xCF811,A(f"call {S17['fout_']}",0x4cf811),'La fel, la pierderea fizicii'),
-(0xD46B8,b'\x90\xe9','Fara rubberband: oponentul de langa jucator nu mai primeste pana la +50% viteza (in urma) sau -25% (in fata)'),
+(0xD46B6,AIM,'Fara rubberband langa jucator; fiecare sofer vrea viteza camionului sau, nu 108 km/h (concurenti) sau 72 (restul)'),(0xD0A27,A(f"call {S17['up_']}",0x4d0a27),'Soferii AI au imbunatatiri la camion, simulate de aceeasi fizica'),(0x1B110,A(f"call {S17['go_']}",0x41b110),'Soferii fara fizica accelereaza si franeaza treptat; concurentii de departe merg cu media camionului lor'),(0xCF1C1,b'\xeb','Trecerea la fizica pastreaza viteza (era taiata la 65 km/h)'),
 (0x1AB83,b'\xeb','Fara rubberband: soferii de departe nu mai preiau viteza jucatorului, raman la 50 km/h'),
 (0x1AC50,A('fld qword ptr [0x64a668]',0x41ac50),'Fara rubberband: oponentul ramas in urma nu mai primeste pana la +40% viteza'),
 (0x1AC65,pad(A('fmul qword ptr [esp+0x14]',0x41ac65),6),'La fel: viteza lui de baza este cea normala, nu a jucatorului'),
@@ -320,8 +321,8 @@ P=[(0x204DFF,b'\x90'*4,'Ceasul jocului: fara CPUID la fiecare citire (mii pe cad
 (0x1E97E0,pad(A(f"jmp {S17['txt_']}",0x5e97e0),6),'Un text se afiseaza dintr-o bucata, nu litera cu litera'),(0x1D7910,A(f"jmp {S17['s_gfx']}",0x5d7910),'Imaginile textelor se elibereaza odata cu grafica'),(0x1E8806,A(f"call {S17['s_font']}",0x5e8806),'Font nou: textele se compun din nou'),
 (0x1DCB03,pad(A(f"call {S17['s_idle']}",0x5dcb03),6),'Alt+Tab: in multiplayer jocul merge mai departe in fundal'),
 (0x1282A3,A('xor eax, eax; nop; nop; nop',0x5282a3),'Fara filmul de la pornire'),
-(PE+6,struct.pack('<H',7),'Doua sectiuni noi: cod si date pentru v17'),(PE+0x50,struct.pack('<I',0x3C8000),'Marimea programului in memorie'),
-(SO,struct.pack('<8s8I',b'.kotr',0x4000,0x3BC000,len(O)-len(O0),len(O0),0,0,0,0x60000020)+struct.pack('<8s8I',b'.kotrd',0x8000,0x3C0000,0,0,0,0,0,0xC0000080),'Descrierea sectiunilor noi'),
+(PE+6,struct.pack('<H',7),'Doua sectiuni noi: cod si date pentru v17'),(PE+0x50,struct.pack('<I',0x3D4000),'Marimea programului in memorie'),
+(SO,struct.pack('<8s8I',b'.kotr',0x8000,0x3BC000,len(O)-len(O0),len(O0),0,0,0,0x60000020)+struct.pack('<8s8I',b'.kotrd',0x10000,0x3C4000,0,0,0,0,0,0xC0000080),'Descrierea sectiunilor noi'),
 (len(O0),QOL.ljust(len(O)-len(O0),b'\0'),'Cod nou: v17'),
 (0x173B5F,pad(A(f'jmp {LR}',0x573b5f),6),'F2: cu mai mult de 10 concurenti, ies din lista ultimii AI, nu jucatorii'),
 (LR-0x400000,lr,'Cod nou: lista F2 (functie nefolosita)'),
@@ -387,8 +388,8 @@ from capstone import *
 md=Cs(CS_ARCH_X86,CS_MODE_32)
 for a in (0x46d8d9,0x46d9da,0x46d975): print('\n'.join(f'{i.address:x} {i.mnemonic} {i.op_str}' for i in list(md.disasm(bytes(d[a-0x400000:a-0x400000+30]),a))[:3]))
 sha=lambda b: hashlib.sha256(b).hexdigest().upper()
-import sys; sys.path[:0]=['t','tools']; from pecheck import check; assert not check(bytes(d)) and len(QOL)<=0x4000,check(bytes(d)); assert int([l for l in subprocess.check_output(['objdump','-h','t/v17.elf'],text=True).splitlines() if '.qolb' in l][0].split()[2],16)<=0x8000
-json.dump(dict(version='v18.3',original_sha256=sha(O0),patched_size=len(O),patched_sha256=sha(bytes(d)),patches=L),open('king-of-the-road-mp/mod/patch.json','w'),indent=2)
+import sys; sys.path[:0]=['t','tools']; from pecheck import check; assert not check(bytes(d)) and len(QOL)<=0x8000,check(bytes(d)); assert int([l for l in subprocess.check_output(['objdump','-h','t/v17.elf'],text=True).splitlines() if '.qolb' in l][0].split()[2],16)<=0x10000
+json.dump(dict(version='v18.4',original_sha256=sha(O0),patched_size=len(O),patched_sha256=sha(bytes(d)),patches=L),open('king-of-the-road-mp/mod/patch.json','w'),indent=2)
 open('t/expect.exe','wb').write(d); print('cave used',len(blob))
 
 def jump(start,regs,mem,stops):

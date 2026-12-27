@@ -3,7 +3,7 @@ import sys,struct
 from unicorn import *; from unicorn.x86_const import *
 d=open(sys.argv[1],'rb').read()
 def run(vp,gap,opp,dmg=0.0,tip=2):
-    u=Uc(UC_ARCH_X86,UC_MODE_32); u.mem_map(0x400000,0x400000); u.mem_write(0x400000,d[:0x2c7000]); u.mem_map(0x10000,0x20000); u.mem_map(0,0x1000)
+    u=Uc(UC_ARCH_X86,UC_MODE_32); u.mem_map(0x400000,0x400000); u.mem_write(0x400000,d[:0x2c7000]); u.mem_write(0x7bc000,d[0x2c7000:]); u.mem_map(0x10000,0x20000); u.mem_map(0,0x1000)
     N,PL=0x20000,0x21000; W=lambda a,f,*v:u.mem_write(a,struct.pack(f,*v))
     W(N+0x54,'<i',7); W(N+0x5c,'<i',tip); W(N+0x1f8,'<d',5000+gap); W(PL+0x1f8,'<d',5000); W(0x66b6a0,'<d',vp/3.6)
     W(0x64ff00,'<d',dmg); W(0x64ff08,'<d',1.0); W(0x68c050,'<d',0.0); W(0x64ff10,'<d',-1.0)
@@ -21,7 +21,7 @@ for n,g,o in (('sofer obisnuit',0,0),('oponent 300 m in urma',-300,1),('oponent 
 print('oponent stricat 50%, 90 km/h',round(run(90,-300,1,.5)),' tip 5',round(run(90,0,0,0,5)))
 def near(gap,flag):
     # 0x4D46A6-0x4D4740: viteza dorita a unui camion incarcat langa jucator (m/s la ebp+0x10 si ebp+0x34)
-    u=Uc(UC_ARCH_X86,UC_MODE_32); u.mem_map(0x400000,0x400000); u.mem_write(0x400000,d[:0x2c7000]); u.mem_map(0x10000,0x20000)
+    u=Uc(UC_ARCH_X86,UC_MODE_32); u.mem_map(0x400000,0x400000); u.mem_write(0x400000,d[:0x2c7000]); u.mem_write(0x7bc000,d[0x2c7000:]); u.mem_map(0x10000,0x20000)
     N,PL,E=0x20000,0x21000,0x18000; W=lambda a,f,*v:u.mem_write(a,struct.pack(f,*v))
     W(N+0x1f8,'<d',-5000+gap); W(PL+0x1f8,'<d',-5000.); W(E+8,'<I',N); W(E+0x10,'<d',20.); W(E+0x34,'<d',30.)
     u.mem_write(0x43f700,b'\xb8'+struct.pack('<I',flag)+b'\xc3'); u.mem_write(0x568670,b'\x8b\x44\x24\x04\xc7\x00'+struct.pack('<I',PL)+b'\xc3')

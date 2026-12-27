@@ -189,7 +189,7 @@ Loguri in folderul jocului: `aimsg.log`, `warn.log`, `ht2_gog.log`. De la v4, li
 - Datele inițializate (.data) nu ajung în secțiunea `.kotrd`: valorile de pornire se pun în `ninit_`.
 
 ## Rubberband, din v18.2
-- Nod jucător: +0x1F0 oponent în cursa curentă (0x4772B0 pune după el bitul 0x80 la +0x60), +0x1F8 minus distanța rămasă până la destinație, +0x148 viteza medie.
+- Nod jucător: +0x1F0 oponent în cursa curentă (0x4772B0 pune după el bitul 0x80 la +0x60), +0x1F8 minus distanța rămasă până la destinație, +0x148 valoare care creste mereu, nu o viteza (vezi v18.3).
 - 0x41AAA0 dă viteza (m/s) unui șofer care nu e încărcat ca vehicul: max(50 km/h, viteza medie a jucătorului de la 0x66B6A0) x (1 - avarie/2); pentru oponenți viteza jucătorului x (1 +/- 0,4 x min(diferența/300 m, 1)), minimum 35 km/h; tipul 5 x 1,3. Modificat la 0x41AB83, 0x41AC50, 0x41AC65, 0x41ACAB, 0x41ACC0.
 - 0x4D4660 dă viteza dorită a unui camion încărcat. Pentru oponenți o înmulțea cu 0,75-1,5 după diferența față de jucător (maximum la ~350 m). Sărit la 0x4D46B8.
 - Șoferii obișnuiți au plafon de 20 m/s (72 km/h), oponenții nu (fizică +0x4078 = 0, scris la 0x4CF863); ținta lor e 30 m/s.
@@ -205,4 +205,12 @@ Loguri in folderul jocului: `aimsg.log`, `warn.log`, `ht2_gog.log`. De la v4, li
 - Nod +0x148 nu e viteza: valoarea crește fără limită la șoferii neîncărcați. Jocul original o folosea totuși ca viteză de bază, prin 0x66B6A0.
 - Ceasul: 0x602EA0 -> 0x603580 -> 0x604DFB (CPUID + RDTSC), chemat și la fiecare rază din scenă (0x5F1850).
 - Perechile de ciocnire: filtrul de la 0x4E9900 trece acum prin `pair_`.
+
+## Cum conduc soferii AI, din v18.4
+- 0x506F90(tech, greutate, &treapta, &x) = viteza maxima (m/s) a unui camion, peste toate treptele; 0x4FEE60 o cheama pentru fizica din ecx. Tabelul de date tehnice: 0x970 octeti pe model, numele la 0x6970C6, numarul la 0x6CD28C; vehicul +0x28B4 si fizica +0x8CC = indexul.
+- 0x4D4660: ebp+0x10 = viteza dorita in curbe si trafic (30 m/s, sau 20 daca fizica +0x4078 = 1), ebp+0x34 = pe drum drept (viteza maxima a camionului, doar pentru oponenti). In curbe: acceleratie laterala 5 m/s2, privire inainte 5 s. Fata de masina din fata: v = sqrt(10 x (d - 10)), vazuta pana la 150 m. Modul scrie ambele la 0x4D46B6 (`aim_`).
+- Fisa camionului: [0x68BF38][[nod+0x204]+4], +0x14 numele tehnic, [+8]+0xC modelul. Imbunatatirile: [[nod+0x204]+0x10] + 16*i: 0 motor, 9 cauciucuri (1 sau 2), 13 frane; aplicate la crearea fizicii de 0x51F7E0, chemata la 0x4D0A27 (`up_`).
+- O imbunatatire e un obiect de 0x34 octeti: 3 valori minime (uzat), 3 maxime (nou) la +0xC, +0x24 starea, +0x28 nivelul, +0x2C cate niveluri. Motorul: fizica +0x3EBC, de exemplu 950 -> 1330.
+- 0x41B110 cheama 0x41AAA0 (drumul facut intr-un pas de un sofer fara fizica); viteza sarea direct la cea dorita. `go_` o limiteaza la +1,1 (1,4 cu motor) si -5 m/s2.
+- 0x4CF1C1: la trecerea pe fizica, viteza peste 18 m/s era taiata la 18.
 

@@ -22,4 +22,5 @@ Jocul nu e inclus.
 - `pilot.py` + `cursa3.py sec km/h sec_urme`: clientul ia o comandă cu oponenți și o conduce cu tastele, gazda vine după el. Învață drumurile din urmele NPC-urilor. De pornit cu un camion nou, fără `mp_save.dat`.
 - `fizprop.py sec`: câte NPC-uri de lângă celălalt jucător au fizică. `baraj.py A|B n`: camionul unui jucător în fața unui NPC. `supra.py sec`: mașini suprapuse lângă jucători. `blocaj.py A|B n`: camion intrat în altă mașină. `prof.py A|B n`: unde își pierde jocul timpul.
 - Testele care teleportează camionul (`mv.py`, `traseu.py`) nu schimbă mereu regiunea: camionul poate ajunge în afara hărții încărcate. Pentru drum lung, folosește `cursa3.py`.
+- `masura.py sec fisier` + `concurenti.py fisier`: viteza medie, maxima si acceleratia fiecarui concurent, din fizica. `vmax.py`: modelul si viteza maxima a fiecarui camion incarcat. `oprit.py sec`: de ce sta camionul pe loc in cursa condusa.
 

@@ -147,11 +147,61 @@ static float gap_(char*v){
   char*o; float x,y; if(!MP||!(o=other_())) return 1e9f;
   x=F(v,0x228)-F(o,0x228); y=F(v,0x22C)-F(o,0x22C); return x*x+y*y;
 }
-USED int fin_(char*v){ return ((int(*)(char*))0x4CEE00)(v)||gap_(v)<80.0f*80.0f; }
+/* ---- soferii conduc cat le tine camionul lor (v18.4) ----
+   Fiecare sofer AI are in joc fisa camionului (nod +0x204): model, date tehnice si imbunatatiri, folosite de aceeasi fizica ca la jucator.
+   Lista de imbunatatiri era mereu goala, iar viteza dorita era 108 km/h pentru orice concurent. */
+static u32 seed_(char*n){ u32 h=(u32)(I(n,0x54)-100000)*2654435761u; return h>>8; }     /* firea soferului: mereu aceeasi pentru acelasi sofer */
+static float VM[64],RV[500]; static int RN[500]; static u32 RS[500];
+static float top_(int t,float load){             /* viteza maxima a camionului, calculata de joc din motor, cutie si greutate */
+  int g; float a; if((u32)t>=64) return 40.0f;
+  if(VM[t]==0) VM[t]=(float)((double(*)(int,float,int*,float*))0x506F90)(t,load,&g,&a); return VM[t]>10.0f?VM[t]:40.0f;
+}
+static int rec_(char*n){ int o=I(n,0x204); return bad_(o)||bad_(o=I(o,0x10))?0:o; }
+#define TUNED(n) (rec_(n)&&I(rec_(n),0)>0)
+#define VLIM 37.5f                               /* 135 km/h: cat pot opri in cei 150 m la care vad drumul */
+/* viteza dorita pe drum liber; loc = vehiculul, daca e incarcat */
+static float wish_(char*n,int tech,float load){
+  float h=(seed_(n)&255)/255.0f,v;
+  if(!(I(n,0x60)&0x80)) return 20.0f*(0.85f+0.35f*h);         /* sofer obisnuit: 61-86 km/h */
+  v=top_(tech,load); if(TUNED(n)) v*=1.15f; if(v>VLIM) v=VLIM; return v*(0.92f+0.08f*h);
+}
+USED void aim_(char*n,double*a,double*b){        /* 0x4D4660: a = viteza in curbe si trafic, b = pe drum drept */
+  int k=I(n,0x54)-100000,e; float v; if(!MP||(u32)k>=500||!(e=I(I(I(0x695C00,0),0x2C0+400),k*4))||bad_(e=I(e,0x1C))||I(n,0x5C)==1) return;
+  k=I(e,0x5460); v=wish_(n,I(e,0x28B4),k?F(k,0x2640):7000.0f);
+  if(I(n,0x60)&0x80){ if(*a>=29.9) *a=v; *b=v; } else if(*a>=19.9&&*a<=20.1) *a=v;
+}
+USED void up_(char*v){                           /* vehicul nou cu fizica: imbunatatirile soferului */
+  char*n=(char*)I(v,0x509C); int r; u32 h;
+  if(MP&&!bad_((int)n)&&n!=(char*)I(0x68A8F0,0)&&I(n,0x5C)==2&&(r=rec_(n))){ h=seed_(n)>>8; I(r,0)=h&1; I(r,13*16)=h&1; I(r,9*16)=(h&6)==2; }
+  ((void(*)(char*))0x51F7E0)(v);
+}
+/* Un concurent incarcat merge mereu cu fizica, oricat de departe e; daca se blocheaza departe de jucatori, jocul il repune pe drum. */
+static u32 RST[500];
+static int opp_(char*v){ char*n=(char*)I(v,0x509C); return MP&&!bad_((int)n)&&n!=(char*)I(0x68A8F0,0)&&(I(n,0x60)&0x80)?(I(n,0x54)-100000)%500+1:0; }
+#define NOW (((u32 STD(*)(void))I(0x64A4BC,0))())
+USED int fin_(char*v){ int k; if(((int(*)(char*))0x4CEE00)(v)||gap_(v)<80.0f*80.0f) return 1; k=opp_(v); return k&&NOW-RST[k-1]>8000; }
 USED int fout_(char*v){
-  float g; int p; if(!((int(*)(char*))0x4CEEA0)(v)) return 0;
-  g=gap_(v); if(g<100.0f*100.0f) return 0; if(g>300.0f*300.0f) return 1;
-  p=I(v,0x5460); return D(p,0x40B8)<=0.5&&D(p,0x40B8)>=-0.5&&!(I(p,0x4070)&2);
+  float g; int p,k; if(!((int(*)(char*))0x4CEEA0)(v)) return 0;
+  g=gap_(v); if(g<100.0f*100.0f) return 0; p=I(v,0x5460);
+  if((k=opp_(v))){ if(F(p,0x332C)>1.0f){ RS[k-1]=NOW; return 0; } if(NOW-RS[k-1]<10000) return 0; RST[k-1]=NOW; return 1; }
+  if(g>300.0f*300.0f) return 1;
+  return D(p,0x40B8)<=0.5&&D(p,0x40B8)>=-0.5&&!(I(p,0x4070)&2);
+}
+/* 0x41AAA0 da drumul facut intr-un pas de un sofer fara fizica. Viteza sarea direct la cea dorita; acum creste si scade ca la un camion. */
+USED double go_(char*n){
+  double d=((double(*)(char*))0x41AAA0)(n),dt=((double(*)(void))0x401000)()-D(0x68C050,0); int k=I(n,0x54)-100000,i,t; float v,u,a; char*o;
+  if(!MP||!(dt>1e-4)||dt>5.0) return d; v=(float)(d/dt);
+  if((u32)k<500&&!bad_(i=I(I(0x695C00,0),0x2C0+400))&&!bad_(i=I(i,k*4))&&I(i,0)==1){
+    if(RN[k]!=(int)n){ RN[k]=(int)n; RV[k]=v; return d; }
+    u=RV[k]; a=1.1f*(float)dt; if(TUNED(n)) a*=1.3f; if(v>u+a) v=u+a; a=5.0f*(float)dt; if(v<u-a) v=u-a; RV[k]=v; return v*dt;
+  }
+  if(I(n,0x60)&0x80){                            /* concurent neincarcat: media camionului sau pe drum */
+    o=(char*)I(n,0x204); if(bad_((int)o)||bad_(i=I(0x68BF38,0))||bad_(i=I(i,I(o,4)*4))||bad_(i=I(i,0x14))) return d;
+    for(t=0;t<I(0x6CD28C,0)&&!same_((char*)i,(char*)0x6970C6+t*0x970);t++);
+    v=top_(t,7000.0f); if(TUNED(n)) v*=1.15f;                   /* masurat cu fizica: 56-76 km/h in medie, cu curbe, trafic si intersectii */
+    v=(12.5f+0.12f*v)*(0.92f+0.08f*(seed_(n)&255)/255.0f); return v*dt*(d/dt/13.888889);
+  }
+  return d;
 }
 /* Traficul e sters cand e la peste 330 m de jucatorul care il conduce. Nu si daca celalalt jucator e langa el. n = nod + 8 */
 USED void mark_(char*n,int bit){
@@ -164,7 +214,9 @@ NK void mark0_(void){ __asm__("push %esi; push %eax; call mark_; add $8,%esp; re
 static void seen_(void){
   char*w=(char*)I(0x695C00,0),*t,*e; int i,k; if(!w||!(t=(char*)I(w,0x2C0+400))) return;
   for(i=0;i<500;i++){
-    if(!(e=(char*)I(t,i*4))||I(e,0)!=1||!(e=(char*)I(e,0x1C))||!I(e,0x184)) continue;
+    if(!(e=(char*)I(t,i*4))||I(e,0)!=1||!(e=(char*)I(e,0x1C))) continue;
+    if((k=I(e,0x5460))&&I(I(e,0x509C),0x60)&1){ RN[i]=I(e,0x509C); RV[i]=F(k,0x332C); }
+    if(!I(e,0x184)) continue;
     for(k=0;k<48;k+=4) I(e,0x50A0+k)=I(e,0x204+k);
     for(k=0;k<12;k+=4) I(e,0x50DC+k)=I(e,0x1B0+k);
   }
