@@ -24,3 +24,5 @@ Jocul nu e inclus.
 - Testele care teleportează camionul (`mv.py`, `traseu.py`) nu schimbă mereu regiunea: camionul poate ajunge în afara hărții încărcate. Pentru drum lung, folosește `cursa3.py`.
 - `masura.py sec fisier` + `concurenti.py fisier`: viteza medie, maxima si acceleratia fiecarui concurent, din fizica. `vmax.py`: modelul si viteza maxima a fiecarui camion incarcat. `oprit.py sec`: de ce sta camionul pe loc in cursa condusa.
 
+Din v19: `incearca.sh` (construiește, pornește, urmărește încărcarea hărții), `module.py` (zone, vehicule, memorie), `adrese.py` (spațiul de adrese), `salt.py` (mutarea între zone), `compara.py` și `vedere.py` (distanța de vedere), `cadre.py` (timp pe cadru), `salturi.py` (concurenți care sar), `sinc.py` (diferența de poziție între jocuri), `retea.sh`, `obiecte.py`, `mesaje.py` și `cap.py` (consumul de rețea).
+

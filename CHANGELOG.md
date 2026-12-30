@@ -1,5 +1,17 @@
 # Changelog
 
+## v19 (2026-12-30)
+Toată harta în memorie și distanță de vedere mult mai mare.
+- **Toată harta.** Jocul ținea în memorie doar zona ta și vecinele și le descărca pe celelalte. Acum toate zonele se încarcă în fundal după intrarea în lume și rămân încărcate. Valabil și în single-player, dacă pornești din `king_mp_open.exe`.
+- **Toate vehiculele existente.** Camioanele AI, poliția, mafia și camioanele de vânzare sunt încărcate toate, oriunde ar fi (circa 180-200, înainte vreo 10-20).
+- **Distanța de vedere de 6 ori mai mare:** 5,4 km pe vreme bună (era 540 m), 1,5 km pe vreme rea (era 250 m). Ceața rămâne, dar mult mai departe. Obiectele își păstrează detaliile de 5 ori mai departe.
+- **Traficul obișnuit** apare la 350-700 m de tine și dispare la 800 m (era 160-320 m și 330 m), cu cel mult 50 de mașini de calculator (erau 25). E creat tot în jurul jucătorilor, nu pe toată harta.
+- **4 GB de memorie** în loc de 2 GB, pe Windows pe 64 de biți. Jocul folosește acum cam 0,8-1 GB.
+- **Rețea.** Vehiculele și tomberoanele departe de celălalt jucător își trimit poziția mai rar. Fără asta, consumul creștea de la 70 la 370 KB/s; acum e 72-92 KB/s.
+- **Concurenții, poliția și mafia** se aleg după distanță. Jocul îi alegea după ce era încărcat, deci cu toată harta nu mai apărea niciun concurent.
+- Limite interne ridicate: numele de obiecte (60.000 -> 400.000), sarcinile (500 -> 5.000), memoria pentru vehicule (12 -> 100 MB), obiectele mobile (peste 300).
+- Testat sub Wine: curse de 3-7 minute, 5 minute de taste la întâmplare, ieșire în meniu și a doua sesiune, pornire single-player. Fără căderi. Netestat pe Windows și netestat cu jucătorii în regiuni diferite. În primele zeci de secunde, cât se încarcă harta, jocul poate sacada.
+
 ## v18.4 (2026-12-27)
 Concurenții merg cât le ține camionul, nu cu o viteză fixă.
 - **Viteza vine din camion.** Ținta fiecărui concurent e viteza maximă calculată de joc din motorul, cutia și greutatea camionului lui, cu plafon la 135 km/h. Cât accelerează și cât urcă la deal decide fizica, aceeași ca la jucător.

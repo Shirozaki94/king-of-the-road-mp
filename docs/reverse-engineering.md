@@ -214,3 +214,14 @@ Loguri in folderul jocului: `aimsg.log`, `warn.log`, `ht2_gog.log`. De la v4, li
 - 0x41B110 cheama 0x41AAA0 (drumul facut intr-un pas de un sofer fara fizica); viteza sarea direct la cea dorita. `go_` o limiteaza la +1,1 (1,4 cu motor) si -5 m/s2.
 - 0x4CF1C1: la trecerea pe fizica, viteza peste 18 m/s era taiata la 18.
 
+## Toată harta, din v19
+- Harta = 40 de module în `ENV` (aa…dr). Lumea +0x1D4 = lista modulelor încărcate (nod +8 următorul, +0x3C numele); camera curentă: [lumea+0x1E8]+0x4C, cameră +0x24 = modulul ei. Portal = nod de scenă tip 0xE cu bitul 2 la +0x28: +0x80 camera țintă (0 = neîncărcată), +0x84 numele modulului.
+- Încărcătorul: [lumea+0x1E4], 0x5E3B00(0xFFF, nume) cere sau termină, 0x5E3AC0 termină, +0x10 gata, +0x14 numele în lucru. 0x5D9160 descărca vecinii la 0x5D92BC. 0x5D8D70 = mutarea directă în altă zonă; acum trece prin `salt_`. `harta_` cere pe rând orice modul spre care duce un portal neîncărcat.
+- 0x4D89A0(număr) = vehicul încărcat. Jocul îl folosea ca „e lângă jucător” la alegerea concurenților (0x45E4B0, 0x45E6A0, 0x45E880) și a altor evenimente; acolo e acum `aprp_`: încărcat și la sub 1 km de un jucător.
+- 0x424640 hotărăște ce vehicule se încarcă: după distanță, cât ține bugetul [lumea+0x2C0+0x7D0].
+- 0x57C0F0 dă numărul de ordine al unui obiect mobil (100-399); la 400 jocul se închidea cu `Moving_Priority>=BEGIN_PRIOR`. Acum numerele se împart (`prio_`).
+- Vederea: [lumea+0x1D8] +0x10 ceața departe, +0x18 aproape, +0x20 planul îndepărtat (= +0x10 x `frpl_*` din WEATHER.INI). Cerul își ia ceața separat, la 0x5A8E78; `dep_` scalează după el, la 0x5A8F59.
+- Detaliile: 0x5F9711 alege varianta unui obiect după distanță (0x5F97F1) sau mărimea pe ecran (0x5F9747); peste ultimul prag, obiectul nu se mai desenează.
+- Traficul: generatorul alege un punct la 2 x 0x66B738 de jucător, cu minimum 0x66B738; limita de număr la 0x4213CD.
+- 0x5C2AB0 trimite la fiecare cadru un mesaj cu starea tuturor obiectelor proprii (circa 300 de octeți pe vehicul, 5 intrări), prin 0x5C2B80 pentru fiecare. ID = 10 x număr + 1.000.000 + 0..5; +1 e matricea. `rar_` le rărește după distanță.
+

@@ -238,9 +238,62 @@ static void unstick_(char*lv){
   KT=now; if(b){ stk_=(int)(b+0x10); ((void(*)(char*,int))0x5D2250)("camion blocat in alta masina: eliberat",0); }
 }
 NK void pair_(void){ __asm__("movl stk_,%eax; testl %eax,%eax; je 1f; cmpl %eax,%esi; je 2f; cmpl %eax,%edi; je 2f; 1: movl $0x590c37,%eax; jmp *%eax; 2: movl $0x590d40,%eax; jmp *%eax"); }
+/* ---- toata harta in memorie (v19) ----
+   Jocul tine o lista de module (lume +0x1D4) si le leaga prin portaluri (nod tip 14, +0x28 bitul 2: +0x80 camera tinta, +0x84 numele modulului), dar inainte de fiecare incarcare le descarca pe cele vechi.
+   Acum nu mai descarca nimic; cand incarcatorul din fundal e liber, primeste urmatorul modul legat de cele deja incarcate, pornind de la jucator. */
+/* 0x57C0F0: numarul de ordine al unui obiect mobil (100-399). Cand toate cele 300 sunt ocupate jocul se inchidea; acum le imparte. */
+USED int prio_(void){ u8*b=(u8*)0x6F5344; static u32 k; int i; for(i=0;i<300;i++) if(!b[i]) break; if(i<300) b[i]=1; else i=k++%300; return I(0x67C04C,0)=i+100; }
+/* distanta de desenare: ceata si planul indepartat, de VAD ori mai departe decat scrie in WEATHER.INI pentru vremea de acum */
+USED volatile float vadt;   /* test: alta valoare pusa din afara */
+static void harta_(void);
+USED void dep_(double*v){ if(!MP) harta_();   /* in multiplayer o cheama tick_ */
+  float k=vadt; if(k<=0) k=6; v[2]*=k; v[3]*=k; if(k!=1) v[4]=v[2]; }
+NK void s_dep(void){ __asm__("pushal; movl 0x50(%esi),%eax; pushl 0x1d8(%eax); call dep_; popl %eax; popal; movl 0x200(%esi),%eax; jmp 0x5a8f5f"); }   /* dupa ce cerul si-a luat ceata lui */
+/* jocul crede ca un vehicul incarcat e langa jucator (asa era cand tinea doar zona lui). Aici: incarcat SI la sub 1 km de unul din jucatori */
+USED int aprp_(int nr){
+  char*e,*v,*lv=(char*)I(0x6952A0,0); int k=nr-100000; float x,y; if(!((int(*)(int))0x4D89A0)(nr)) return 0;
+  if((u32)k>=500||!lv||!(e=(char*)I(I(0x695C00,0),0x2C0+400))||!(e=(char*)I(e,k*4))||!(v=(char*)I(e,0x1C))) return 1;
+  x=F(v,0x228)-F(lv,0x228); y=F(v,0x22C)-F(lv,0x22C); if(x*x+y*y<1e6f) return 1;
+  if(!I(0x68C27C,0)||!RT) return 0; x=F(v,0x228)-RP[0]; y=F(v,0x22C)-RP[1]; return x*x+y*y<1e6f;
+}
+static int WLD,NMOD,DONE; static char*WANT;
+static int port_(char*n,int c){ if(I(n,0x10)==14&&(I(n,0x28)&2)&&!I(n,0x80)&&!WANT&&n[0x84]) WANT=n+0x84; return -1; }
+/* 0x5D8D70, mutarea in alta zona (respawn, incarcarea unei salvari): daca zona e deja in memorie, doar schimba camera; altfel o incarca, fara sa mai descarce ceva */
+USED int salt_(char*w,char*name,char*room){
+  int l,m,r,i; if(!w||!(l=I(w,0x1E4))||!I(w,0x1E8)) return 0;
+  if(I(l,0x14)){ for(i=0;i<3000&&!*(volatile int*)(l+0x10);i++) ((void STD(*)(int))I(0x64a298,0))(5); if(I(l,0x10)) ((void TH(*)(int))0x5E3AC0)(l); }
+  if(!(m=((int TH(*)(char*,char*))0x5D8940)(w,name))) return 0;
+  if((r=((int TH(*)(int,char*))0x5EE9C0)(m,room))) I(I(w,0x1E8),0x4C)=r;
+  I(l,8)=-1; return m;
+}
+NK void s_salt(void){ __asm__("pushl 8(%esp); pushl 8(%esp); pushl %ecx; call salt_; popl %ecx; addl $8,%esp; testl %eax,%eax; jne 1f; subl $0x2a4,%esp; jmp 0x5d8d76; 1: ret $8"); }
+/* 0x5C2AB0 trimite la fiecare cadru pozitia si starea tuturor obiectelor proprii (masini, semiremorci, tomberoane).
+   Cele departe de celalalt jucator merg mai rar: masini 1 km / 2,5 km -> la 8 / 32 de cadre, tomberoane 150 m -> la 32 */
+static u8 RAR[14000];
+USED int rar_(char*o){
+  int id=I(o,0xC),n=id/10-200000,s; float m[12],x,y,d; if(!MP||!RT||n<0) return 1;
+  if(n<2000) s=n; else if((u32)(n-100000)<100000) s=2000+(n/1000*61+n%1000)%12000; else return 1;
+  if(I(o,0x10)==1&&I(o,0x14)&&id%10==1){
+    ((void TH(*)(int,float*))0x5F1C30)(I(o,0x14),m); x=m[9]-RP[0]; y=m[10]-RP[1]; d=x*x+y*y;
+    if(s>=2000) RAR[s]=d<22500.0f?0:31; else RAR[s]=d<1e6f||100000+n==I((int)I(0x6952A0,0),0x168)?0:d<6.25e6f?7:31;
+  }
+  return !((FRAME+n)&RAR[s]);
+}
+NK void s_rar(void){ __asm__("pushl %ecx; pushl %ecx; call rar_; popl %ecx; popl %ecx; testl %eax,%eax; je 1f; movl $0x5c2b80,%eax; jmp *%eax; 1: ret $4"); }
+static int LUNG; static u32 HN;
+static void harta_(void){
+  int w=I(0x695C00,0),l,m,k,n=0; char*q; u32 now=((u32 STD(*)(void))I(0x64A4BC,0))();
+  if((int)(now-HN)<0||!w||!(l=I(w,0x1E4))||!(m=I(w,0x1D4))||!I(w,0x1E8)||!I(I(w,0x1E8),0x4C)) return;
+  for(k=m;k&&n<99;k=I(k,8)) n++;
+  if(WLD!=w||n<LUNG){ WLD=w; NMOD=DONE=LUNG=0; HN=now+3000; return; } LUNG=n; if(DONE){ HN=now+1000; return; }
+  if(I(l,0x14)){ if(I(l,0x10)) ((int TH(*)(int,int,char*))0x5E3B00)(l,0xFFF,(char*)I(l,0x14)); return; }
+  for(WANT=0,k=0;m&&k<64&&!WANT;m=I(m,8),k++) ((void TH(*)(int,void*,int))0x5EA330)(m,(void*)port_,0);
+  if(!(q=WANT)){ DONE=1; return; }
+  I(l,8)=0; ((int TH(*)(int,int,char*))0x5E3B00)(l,0xFFF,q); if(I(l,0x14)) NMOD++; HN=now+100;
+}
 USED void tick_(char*lv){
   char*n=(char*)I(lv,0x509C),*o; save_t s; char b[0x98]; int i,g;
-  if(MP){ seen_(); unstick_(lv); }
+  harta_(); if(MP){ seen_(); unstick_(lv); }
   if(bad_((int)n)||n==(char*)I(0x68A8F0,0)||I(n,0x5C)!=1) return;
   fps_(lv);
   if(PEND){
