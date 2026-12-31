@@ -3,7 +3,7 @@
 ## v20 (2026-12-31)
 Misiuni în doi: Convoi și Duel. Doar în multiplayer.
 - **Convoi (co-op, automat):** amândoi duceți marfă în același oraș. Dacă livrați la cel mult 3 minute unul de altul, fiecare primește în plus 20% din plata lui.
-- **Duel (competitiv, tasta K):** cu marfă spre același oraș, unul apasă K, celălalt acceptă tot cu K în 30 de secunde. Primul care livrează ia în plus 30% din plata lui. Pierzătorul își primește plata normală. În duel nu se dă bonus de convoi. Cine renunță la marfă pierde duelul, fără altă penalizare decât amenda obișnuită a jocului.
+- **Duel (competitiv, tasta K):** cu marfă spre același oraș, unul apasă K, celălalt acceptă tot cu K în 30 de secunde. Primul care livrează ia în plus 30% din plata lui. Pierzătorul își primește plata normală. În duel nu se dă bonus de convoi. Dacă unul renunță la marfă, duelul se anulează, fără altă penalizare decât amenda obișnuită a jocului.
 - **Aceeași comandă la aceeași poartă:** când unul încarcă la o poartă, comanda lui apare și la celălalt, la poarta respectivă, 15 minute. Înainte, porțile ofereau mărfuri diferite pe cele două calculatoare (2 comenzi identice din 88). Merge între două camioane sau între două mașini mici, nu amestecat.
 - Pe ecran, sub „COLEG”: unde duce colegul marfa și de la ce poartă o poți lua, avansul în duel, timpul rămas pentru bonusul de convoi.
 - Testat sub Wine: ambele misiuni cap-coadă (livrarea a fost provocată prin schimbarea destinației), renunțarea la duel, două minute de condus cu duel activ, taste la întâmplare, pornire single-player. Nicio livrare condusă până la destinație și nimic pe Windows.
