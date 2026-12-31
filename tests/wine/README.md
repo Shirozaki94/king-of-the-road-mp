@@ -26,3 +26,5 @@ Jocul nu e inclus.
 
 Din v19: `incearca.sh` (construiește, pornește, urmărește încărcarea hărții), `module.py` (zone, vehicule, memorie), `adrese.py` (spațiul de adrese), `salt.py` (mutarea între zone), `compara.py` și `vedere.py` (distanța de vedere), `cadre.py` (timp pe cadru), `salturi.py` (concurenți care sar), `sinc.py` (diferența de poziție între jocuri), `retea.sh`, `obiecte.py`, `mesaje.py` și `cap.py` (consumul de rețea).
 
+Din v20: `misiuni.py convoi|duel|renunta` (misiunile cap-coadă), `livr.py` (o livrare), `porti.py` (comenzile de la porți în ambele jocuri), `altoras.sh` și `start_din.py` (un joc pornit din alt oraș), `suprapuse.py` (vehicule intrate unul în altul și distanța lor față de jucători).
+

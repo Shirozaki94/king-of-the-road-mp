@@ -81,7 +81,8 @@ def dens(a):
         n=max(1,int(math.dist(x,y)//3)); o+=[tuple(x[q]+(y[q]-x[q])*i/n for q in range(3)) for i in range(n)]
     return o+[a[-1]]
 path=dens(YARD[1:]+base); ntr=k0
-for k,q in (('A',(-2945,-4637,21.3)),): subprocess.run(['python3','mv.py',k,*map(str,q)],stdout=-3)
+SOLO=bool(os.environ.get('SOLO'))   # A sta in alta regiune
+for k,q in (('A',(-2945,-4637,21.3)),)[:0 if SOLO else 1]: subprocess.run(['python3','mv.py',k,*map(str,q)],stdout=-3)
 time.sleep(1.5)
 t0=time.time(); rep=0; mx=0; hits=set(); spd=[]; lastp=None; far=0
 try:
@@ -109,7 +110,7 @@ try:
             elif now-K[0]>4 and v0>3 and now>K[2]:
                 K[2]=now+60; print('BLOCAT',c.k,round(now-t0),[round(x) for x in p0],round(v0*3.6),'km/h',near,flush=True)
                 for r in list(R)[:1]+[r for r in R if r[0]>K[0]-t0-2.5 and r[0]<K[0]-t0+.4]: print('     ',r)
-        pa0=A.st()[0]; pb=B.st()[0]; pb,vb,eb=drive(B,path,VB,[q[2] for q in B.V]); pa,va,ea=drive(A,path,VB+(DV if math.dist(pa0,pb)<DM else -9),[q[2] for q in A.V])
+        pa0=A.st()[0]; pb=B.st()[0]; pb,vb,eb=drive(B,path,VB,[q[2] for q in B.V]); pa,va,ea=(A.st()[0],0,0) if SOLO else drive(A,path,VB+(DV if math.dist(pa0,pb)<DM else -9),[q[2] for q in A.V])
         if lastp and now-lastp[0]>.4: spd.append((math.dist(p,lastp[1])/(now-lastp[0])*3.6,ld)); lastp=(now,p)
         elif not lastp: lastp=(now,p)
         if now-t0>rep:

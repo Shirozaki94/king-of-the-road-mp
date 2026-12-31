@@ -291,6 +291,102 @@ static void harta_(void){
   if(!(q=WANT)){ DONE=1; return; }
   I(l,8)=0; ((int TH(*)(int,int,char*))0x5E3B00)(l,0xFFF,q); if(I(l,0x14)) NMOD++; HN=now+100;
 }
+/* misiuni in doi, din v20. Marfa: inregistrari de 0x90 la [camion sau semiremorca]+0x1C..0x20; +0xC = orasul de destinatie.
+   CONVOI: amandoi livreaza in acelasi oras la cel mult 3 minute distanta: +20% din plata fiecaruia.
+   DUEL (tasta K la amandoi, marfa spre acelasi oras): primul care livreaza ia +30%. */
+#define MIS 0x53494D21
+#define TCONV 180000
+static int MT=0,HT=0,MR,HR,DU,DT,MD,HD,MDP,NRM,MB,DROPB,DROPT,KKEY; static u32 MDT,HDT,HST,DUT,DROP,SST;   /* orasele sunt tinute +1; 0 = nimic */
+static u32 acum_(void){ return ((u32 STD(*)(void))I(0x64A4BC,0))(); }
+static char*oras_(int t){ int b=I(0x68BE20,0),p; if(t<1||!b||t>(I(0x68BE24,0)-b)/4||!(p=I(b,(t-1)*4))||!I(p,0xC)) return "?"; return (char*)I(p,0xC); }
+static int marfa_(char*n,int*t){
+  int w=I(n,0x208),b,e; if(!w||I(w,4)==-1) w=I(n,0x204); *t=0; if(!w||I(w,4)==-1) return 0;
+  b=I(w,0x1C); e=I(w,0x20); if(!b||e<=b) return 0; *t=I(b,0xC)+1; return (e-b)/0x90;
+}
+static void mis_(int cmd,int t,int v){ int b[0x26],i; for(i=0;i<0x26;i++) b[i]=0; b[0]=cmd; b[1]=t; b[2]=v; b[0x24]=MIS; send_(0x384,b,0x94); }
+/* comanda luata de unul apare si la celalalt, la aceeasi poarta. Poarta: 16 octeti in [oras]+0x1C (nod, 1 = descarcare, comanda de camion, comanda de masina);
+   comanda: marfa, -1, -1, orasul, +0x10 expira la, +0x18 termen in secunde, +0x20 cota */
+static int GB[12],GO,GP,GS,ML,HL; static u32 GT;
+static int SL;
+static int slot_(char*n){ int w=I(n,0x204),c=I(I(I(0x68BF38,0),I(w,4)*4),0x20); if(c==2||c==3) return 2; return ((char(*)(char*))0x4418E0)(n+8)?0:3; }
+static void luata_(char*n){
+  int w=I(n,0x208),e,b[0x26],i; if(!w||I(w,4)==-1) w=I(n,0x204); e=I(w,0x20)-0x90; for(i=0;i<0x26;i++) b[i]=0;
+  b[0]=5; b[1]=I(e,0xC)+1; b[2]=slot_(n); b[3]=I(e,0); b[4]=I(e,4); b[5]=I(e,8); b[6]=I(e,0x1C); b[7]=I(e,0x10); D(b,0x20)=D(e,0x58); D(b,0x28)=D(e,0x60); b[0x24]=MIS;
+  if(b[2]&&b[6]>=0) send_(0x384,b,0x94);
+}
+static void poarta_(u32 now){
+  int t,a,z,o,k; if(!GB[0]) return; if(now-GT>120000){ GB[0]=0; return; }
+  k=GB[7]; if(k<0||k>=(I(0x68BE24,0)-I(0x68BE20,0))/4){ GB[0]=0; return; }
+  t=I(I(0x68BE20,0),k*4); a=I(t,0x1C); z=I(t,0x20);
+  for(k=1;a<z;a+=16,k++) if(I(a,0)==GB[6]&&!(I(a,4)&1)&&(o=I(a,GB[2]*4))){
+    I(o,0)=GB[3]; I(o,4)=GB[4]; I(o,8)=GB[5]; I(o,0xC)=GB[1]-1; D(o,0x10)=((double(*)(void))0x401000)()+900.0; D(o,0x18)=D(GB,0x20); D(o,0x20)=D(GB,0x28);
+    GO=GB[7]+1; GP=k; GS=GB[2]; GB[0]=0; return;
+  }
+}
+/* linia dreapta pana la locul de descarcare din oras, cand jocul nu stie distanta pe drum */
+static int linie_(int t){
+  int o,a,z,p; char*lv=(char*)I(I(0x6D0FD8,0),0x268); float x,y; if(t<1||!lv||t>(I(0x68BE24,0)-I(0x68BE20,0))/4) return 0;
+  o=I(I(0x68BE20,0),(t-1)*4); for(a=I(o,0x1C),z=I(o,0x20);a<z;a+=16) if(I(a,4)&1){
+    p=I(I(0x68BE60,0),I(a,0)*4); x=(float)D(p,0x30)-F(lv,0x228); y=(float)D(p,0x38)-F(lv,0x22C); return (int)__builtin_sqrtf(x*x+y*y); }
+  return 0;
+}
+static void mis3_(int t,int v,int l){ int b[0x26],i; for(i=0;i<0x26;i++) b[i]=0; b[1]=t; b[2]=v; b[3]=l; b[0x24]=MIS; send_(0x384,b,0x94); }
+static void bonus_(char*n,int pay,int pc,const char*f){ char t[64]; int v=pay/100*pc; money_(n,D(n,0x88)+v); MB+=v; sprintf_(t,f,v); toast_(t); }
+static void duel_(void){ char t[64]; DU=3; DT=MT; MD=HD=0; sprintf_(t,"DUEL! PRIMUL LA %s",oras_(DT)); toast_(t); }
+static void livrat_(char*n,int t,int pay,u32 now){
+  mis_(1,t,pay);
+  if(DU==3&&t==DT){ DU=0; MD=HD=0; bonus_(n,pay,30,"AI CASTIGAT DUELUL: +$%d"); return; }
+  if(HD==t&&now-HDT<TCONV){ MD=HD=0; bonus_(n,pay,20,"CONVOI REUSIT: +$%d"); return; }
+  MD=t; MDP=pay; MDT=now;
+}
+static void misiuni_(char*n){
+  u32 now=acum_(); int t,k=marfa_(n,&t),m=(int)D(n,0x88),g;
+  if(k>NRM) luata_(n);
+  poarta_(now);
+  if(k<NRM){ DROP=now|1; DROPB=MB; DROPT=MT; }
+  if(DROP){ if(m>DROPB){ livrat_(n,DROPT,m-DROPB,now); DROP=0; m=(int)D(n,0x88); } else if(m<DROPB||now-DROP>1500) DROP=0; }
+  NRM=k; MB=m; MT=t; MR=(int)-D(n,0x1F8);
+  if(HST&&now-HST>6000){ HT=0; HST=0; if(DU){ if(DU==3) toast_("DUEL ANULAT"); DU=0; } }
+  if(DU==3&&!DROP&&MT!=DT){ DU=0; mis_(4,DT,0); toast_("AI RENUNTAT LA DUEL"); }
+  if((DU==1||DU==2)&&(now-DUT>30000||MT!=HT)) DU=0;
+  if(MD&&now-MDT>=TCONV) MD=0; if(HD&&now-HDT>=TCONV) HD=0;
+  if(now-SST>=1000){ SST=now; SL=slot_(n); ML=linie_(MT); mis3_(MT,MR,ML); }
+  g=((volatile u8*)0x6D08A8)['K'*2];
+  if(g&&!KKEY&&HST&&DU!=3){
+    if(!MT||MT!=HT) toast_("DUEL: LUATI AMANDOI MARFA SPRE ACELASI ORAS");
+    else if(DU==2){ mis_(3,MT,0); duel_(); }
+    else if(!DU){ DU=1; DUT=now; mis_(2,MT,0); toast_("AI PROVOCAT COLEGUL LA DUEL"); }
+  }
+  KKEY=g;
+}
+static void mprim_(int*b,char*n){
+  u32 now=acum_(); int c=b[0],t=b[1];
+  if(t<0||t>64) return;
+  if(c==5&&t&&(b[2]==2||b[2]==3)){ int i; for(i=0;i<12;i++) GB[i]=b[i]; GT=now; GO=0; return; }
+  if(c==0){ if(!t) GO=0; HT=t; HR=b[2]; HL=b[3]; HST=now|1; }
+  if(c==1&&t){
+    if(DU==3&&t==DT){ DU=0; MD=HD=0; toast_("COLEGUL A CASTIGAT DUELUL"); return; }
+    if(MD==t&&now-MDT<TCONV){ MD=HD=0; bonus_(n,MDP,20,"CONVOI REUSIT: +$%d"); return; }
+    HD=t; HDT=now;
+  }
+  if(c==2&&t&&t==MT&&DU!=3){ if(DU==1){ mis_(3,MT,0); duel_(); } else { DU=2; DUT=now; toast_("COLEGUL TE PROVOACA LA DUEL. APASA K"); } }
+  if(c==3&&DU==1&&t==MT) duel_();
+  if(c==4&&DU==3){ DU=0; toast_("COLEGUL A RENUNTAT LA DUEL"); }
+}
+static void rand_(int s){
+  char b[112]; u32 now=acum_(); int r,d; b[0]=0;
+  if(DU==3){
+    d=MR>0&&HR>0?HR-MR:ML>0&&HL>0?HL-ML:0; r=d<0?-d:d;
+    if(r>=100) sprintf_(b,d>0?"DUEL %s: AVANS %d.%d km":"DUEL %s: IN URMA CU %d.%d km",oras_(DT),r/1000,r/100%10); else sprintf_(b,"DUEL %s: UMAR LA UMAR",oras_(DT));
+  }
+  else if(DU==2) sprintf_(b,"K = ACCEPTI DUELUL (%s)",oras_(MT));
+  else if(HD&&HD==MT){ d=(int)(TCONV-(now-HDT))/1000; sprintf_(b,"COLEGUL A LIVRAT. BONUS DE CONVOI: %d:%02d",d/60,d%60); }
+  else if(MD&&HST&&HT==MD){ d=(int)(TCONV-(now-MDT))/1000; sprintf_(b,"ASTEPTI COLEGUL PENTRU BONUS: %d:%02d",d/60,d%60); }
+  else if(HST&&HT&&HT==MT) sprintf_(b,"CONVOI %s +20%%    K = DUEL",oras_(MT));
+  else if(HST&&HT&&GO&&!MT&&GS==SL) sprintf_(b,"COLEGUL MERGE LA %s. ACEEASI COMANDA: %s, POARTA %d",oras_(HT),oras_(GO),GP);
+  else if(HST&&HT) sprintf_(b,"COLEGUL DUCE MARFA LA %s",oras_(HT));
+  if(b[0]) text_(s,I(I(0x6CDBCC,0),0x50C)?300:12,74,I(0x6CDC84,0),b,6,0);
+}
 USED void tick_(char*lv){
   char*n=(char*)I(lv,0x509C),*o; save_t s; char b[0x98]; int i,g;
   harta_(); if(MP){ seen_(); unstick_(lv); }
@@ -316,6 +412,7 @@ USED void tick_(char*lv){
     else { money_(n,D(n,0x88)-SUM); for(i=0;i<0x98;i+=4) I(b,i)=0; I(b,0)=SUM; I(b,0x90)=BANI; send_(0x384,b,0x94); sprintf_(b,"AI DAT COLEGULUI $%d",SUM); toast_(b); }
   }
   GKEY=g;
+  if(ON) misiuni_(n);
 }
 /* laptopul joaca dupa regulile gazdei: arcade (1) sau simulator (0); jocul citea doar setarea locala */
 static void mode_(int v){
@@ -326,12 +423,15 @@ static void mode_(int v){
 }
 /* mesajele 0x384 cu semnul meu la +0x90; 1 = rezolvat, jocul nu mai creeaza nimic */
 USED int msg_(char*b){
-  int k=I(b,0x90),v; char*n,t[40];
+  int k=I(b,0x90),v; char*n,t[64];
   if(k==GIVE||k==GOT){ recv_(b); return 1; }
   if(k==BANI){
     v=I(b,0); if(v<=0||v>1000000||!ON) return 1;
     n=(char*)I(I(0x6D0FD8,0),0x268); if(!n) return 1; n=(char*)I(n,0x509C); if(bad_((int)n)) return 1;
     money_(n,D(n,0x88)+v); sprintf_(t,"AI PRIMIT DE LA COLEG $%d",v); toast_(t); return 1;
+  }
+  if(k==MIS){
+    n=(char*)I(I(0x6D0FD8,0),0x268); if(!ON||!n) return 1; n=(char*)I(n,0x509C); if(!bad_((int)n)) mprim_((int*)b,n); return 1;
   }
   if(k!=KORT) return 0;
   mode_(I(b,0xB0));
@@ -343,6 +443,7 @@ USED void hud_(int s){
   char*lv,b[48]; float x,y,d,c,z,*f; const char*w; int m; hud0_(s);
   if(!MP||!ON||!RT||!I(0x6D0FD8,0)) return;
   lv=(char*)I(I(0x6D0FD8,0),0x268); if(!lv) return;
+  rand_(s);
   d=dist_(lv); if(d<30.0f) return;
   x=RP[0]-F(lv,0x228); y=RP[1]-F(lv,0x22C); f=&F(lv,0x204+12); z=x*f[0]+y*f[1]; c=x*f[1]-y*f[0];
   w=z>0&&c<d*0.38f&&c>d*-0.38f?"INAINTE":z<0&&c<d*0.38f&&c>d*-0.38f?"IN SPATE":c>0?"DREAPTA":"STANGA";

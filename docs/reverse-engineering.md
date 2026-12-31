@@ -225,3 +225,12 @@ Loguri in folderul jocului: `aimsg.log`, `warn.log`, `ht2_gog.log`. De la v4, li
 - Traficul: generatorul alege un punct la 2 x 0x66B738 de jucător, cu minimum 0x66B738; limita de număr la 0x4213CD.
 - 0x5C2AB0 trimite la fiecare cadru un mesaj cu starea tuturor obiectelor proprii (circa 300 de octeți pe vehicul, 5 intrări), prin 0x5C2B80 pentru fiecare. ID = 10 x număr + 1.000.000 + 0..5; +1 e matricea. `rar_` le rărește după distanță.
 
+## Comenzi și misiuni, din v20
+- Orașe: 0x68BE20..24 (0-10 au depozite): +0 numele intern, +0xC numele afișat, +0x1C..0x20 porțile, câte 16 octeți: nodul (index în 0x68BE60, poziția la +0x30), bit 0 = descărcare, comanda de camion, comanda de mașină. Poarta 1 e cea de descărcare.
+- Comanda: +0 marfa, +4 și +8 = -1, +0xC orașul de destinație, +0x10 când expiră (ceasul jocului, 0x689780), +0x18 termenul în secunde, +0x20 cota.
+- Încărcătura jucătorului: vector de 0x90 octeți la +0x1C..0x20 din fișa semiremorcii (nod +0x208) sau a camionului (nod +0x204): +0 marfa, +0xC destinația, +0x10 orașul de plecare, +0x1C nodul de încărcare, +0x40 prețul (plata maximă = x1,5), +0x58 termenul, +0x60 cota.
+- Livrarea e recunoscută după dispariția unei încărcături, urmată de creșterea banilor (+0x88). La renunțare banii scad.
+- Mesajele misiunilor: tipul 0x384 cu semnul `MIS` la +0x90; comenzi: 0 stare (la 1 s), 1 livrat, 2 provocare, 3 acceptare, 4 renunțare, 5 comanda luată.
+- Reglaje în `src/qol.c`: procentele din `livrat_` și `mprim_`, `TCONV` (fereastra de convoi).
+- Punctul de start: 0x68A900 (3 double), citit la 0x4230BE; jocul își calculează singur camera. Folosit de `altoras.sh`.
+
