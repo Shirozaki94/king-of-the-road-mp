@@ -291,6 +291,17 @@ static void harta_(void){
   if(!(q=WANT)){ DONE=1; return; }
   I(l,8)=0; ((int TH(*)(int,int,char*))0x5E3B00)(l,0xFFF,q); if(I(l,0x14)) NMOD++; HN=now+100;
 }
+/* ambuteiaje (v22): cand peste 2 masini stau blocate, jocul descarca TOT traficul aflat la peste 450 m de jucator (0x424E0D).
+   Acum descarca doar masinile din coada, si numai daca sunt la peste 450 m si de celalalt jucator. 0x4202DA trece prin lista cozii. */
+static int JN[64],jn_; static double JT;
+USED void jamn_(int n){ double t=D(0x689780,0); if(t!=JT){ JT=t; jn_=0; } if(jn_<64) JN[jn_++]=n; }
+USED int jam_(int n){
+  int i,k; char*e,*v; float x,y; for(i=0;i<jn_&&JN[i]!=n;i++); if(i==jn_) return 0;
+  k=I(n+8,0x4C)-100000; if(!MP||!RT||(u32)k>=500||!(e=(char*)I(I(0x695C00,0),0x2C0+400))||!(e=(char*)I(e,k*4))||!(v=(char*)I(e,0x1C))) return 1;
+  x=F(v,0x228)-RP[0]; y=F(v,0x22C)-RP[1]; return x*x+y*y>450.0f*450.0f;
+}
+NK void s_jamn(void){ __asm__("movl (%eax),%ecx; addl $4,%eax; movl 0x60(%ecx),%edi; testl $2,%edi; je 1f; pushal; pushl %ecx; call jamn_; popl %ecx; popal; 1: jmp 0x4202e2"); }
+NK void s_jam(void){ __asm__("pushl 0x10(%esp); call jam_; popl %ecx; testl %eax,%eax; je 1f; movl $0,0x14(%esp); movl $0,0x18(%esp); 1: jmp 0x424e1d"); }
 /* completarea soferilor de angajat (doar la client, din v15) alegea si camionagii cu marfa la bord; jocul se inchidea cu "Internal error 742" */
 USED int gol_(char*p){       /* p = nod+8; bitul 1 de la +0x59: condus de celalalt calculator */
   int o,w,ok=0; if(p[0x59]&1) return 0;

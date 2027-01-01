@@ -238,3 +238,8 @@ Loguri in folderul jocului: `aimsg.log`, `warn.log`, `ht2_gog.log`. De la v4, li
 - Steagul multiplayer (0x68C27C) alege harta modului Trial (modulul `tr`) pentru zona GreyStone, în trei locuri: materialele vegetației (0x613CCC), orientarea terenului (0x614168), camera `room_tr_000` (0x619222). În lumea deschisă `tr` nu există, iar jocul cădea la 0x4C4757. Cele trei salturi sunt scoase, deci se folosește `aa`, ca în single-player.
 - Evenimentele periodice ale jocului: lista de la 0x68A8FC, nod +8 = evenimentul, +0x10 ora (double), +0x18 perioada, +0x20 numele, +0x28 funcția. `updateGhosts` (0x420FC0, la 6 s) cheamă la client completarea șoferilor de angajat (0x423BC0).
 - 0x419100 (șofer -> de angajat) cere ca fișa de încărcătură să fie goală (+0x1C = +0x20), altfel `Internal error 742`, Ai_main.cpp:4914. `gol_` filtrează candidații la 0x45E0C2: nu e condus de celălalt calculator (nod +0x61, bitul 1 = al celuilalt) și nici camionul (+0x204), nici semiremorca (+0x208) nu au marfă.
+
+## Ambuteiajele, din v22
+- `detectJams` (0x420130) caută mașini blocate una lângă alta și le marchează cu bitul 2 la nod +0x60. Peste 2 marcate: 0x68C098 = 1, până la următoarea verificare.
+- Cu semnalul pornit, 0x424640 (ce vehicule se încarcă) dădea prioritate 0 la 0x424E0D oricărui vehicul aflat la peste 450 m (0x64A788) de jucătorul local, iar cele cu prioritate 0 se descarcă la 0x4253FB. Dispăreau toate vehiculele conduse de acel calculator, și din copia celuilalt.
+- `s_jamn` (0x4202DA) ține minte nodurile din coadă; `s_jam` (0x424E0D) pune prioritatea 0 doar pentru ele, și doar dacă sunt la peste 450 m și de celălalt jucător.

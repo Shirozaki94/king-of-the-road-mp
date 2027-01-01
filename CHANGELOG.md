@@ -1,11 +1,15 @@
 # Changelog
 
+## v22 (2027-01-01)
+- **Traficul nu mai dispare dintr-odată.** Când peste două mașini rămâneau blocate undeva, jocul scotea de pe hartă toate mașinile aflate la peste 450 m de jucător, la amândoi, timp de circa 20 de secunde. E o regulă din jocul original, iar de când se vede departe (v19) se și observa. Acum dispar doar mașinile din coadă, și numai dacă sunt la peste 450 m de amândoi jucătorii.
+- **Corectură la v21:** scrisesem că traficul dispare când cineva cheamă 911. Nu 911 era cauza, ci coada făcută în spatele camionului blocat.
+- Testat sub Wine: cu semnalul de ambuteiaj pornit intenționat, v21 cobora de la 120 la 58 de vehicule, v22 rămâne la 108 din 108. 19 minute de condus cu două camioane, 4 ambuteiaje și 18 apeluri la 911: între 108 și 128 de vehicule tot timpul. Netestat pe Windows.
+
 ## v21 (2027-01-01)
 Două căderi reparate, găsite conducând două camioane pe drumuri diferite: unul din GreyStone, celălalt din NorthHarbor.
 - **GreyStone.** În multiplayer, jocul se închidea imediat ce ajungea cineva în zona GreyStone. Jocul original folosește în multiplayer altă hartă pentru zona aceea (cea din modul Trial), care nu există în lumea deschisă. Toate versiunile de până acum aveau problema.
 - **„Internal error 742”.** La clientul care s-a conectat, jocul se putea închide când se elibera un loc de șofer de angajat: modul alegea uneori un camionagiu cu marfa pe camion. Acum alege doar camioane goale. Problema exista din v15.
 - Testat sub Wine: eroarea 742 provocată intenționat (versiunea veche se închide, cea nouă nu); două jocuri pornite din GreyStone și NorthHarbor, conduse de un pilot automat: cel din GreyStone a mers 12,9 km într-o sesiune, celălalt doar câțiva km; 150 de secunde de taste la întâmplare, misiunea Convoi, pornire single-player. Fără alte căderi. Netestat pe Windows.
-- **De știut:** când cineva cheamă 911, cam jumătate din trafic dispare pe ambele calculatoare și revine în aproximativ 20 de secunde.
 
 ## v20 (2026-12-31)
 Misiuni în doi: Convoi și Duel. Doar în multiplayer.

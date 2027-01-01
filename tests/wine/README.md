@@ -29,3 +29,5 @@ Din v19: `incearca.sh` (construiește, pornește, urmărește încărcarea hăr�
 Din v20: `misiuni.py convoi|duel|renunta` (misiunile cap-coadă), `livr.py` (o livrare), `porti.py` (comenzile de la porți în ambele jocuri), `altoras.sh` și `start_din.py` (un joc pornit din alt oraș), `suprapuse.py` (vehicule intrate unul în altul și distanța lor față de jucători).
 
 Din v21: `douaorase.sh exe "x y z" "x y z"` (fiecare joc pornește din alt oraș), `doidrumeti.py sec orașeA orașeB` (două camioane conduse cu tastele, din oraș în oraș; rutele vin din `drumuri.py`, adică din fișierele `.way`), `angajat742.py` (provoacă eroarea 742 la client: fără reparație jocul se închide), `memorie.py` și `memtip.py` (vehicule încărcate și memorie, cu memoria bibliotecilor Linux separată), `ev.py` (evenimentele periodice).
+
+Din v22: `ambuteiaj.py fortat|real` (câte vehicule se descarcă la un ambuteiaj), `coada.py` și `coada2.py` (se descarcă doar coada, nu și cea de lângă celălalt jucător), `prinde.py` (semnalează scăderile mari de vehicule), `sonda.py` (arată cine cere descărcarea).
