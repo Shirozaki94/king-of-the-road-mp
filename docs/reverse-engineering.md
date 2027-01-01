@@ -243,3 +243,10 @@ Loguri in folderul jocului: `aimsg.log`, `warn.log`, `ht2_gog.log`. De la v4, li
 - `detectJams` (0x420130) caută mașini blocate una lângă alta și le marchează cu bitul 2 la nod +0x60. Peste 2 marcate: 0x68C098 = 1, până la următoarea verificare.
 - Cu semnalul pornit, 0x424640 (ce vehicule se încarcă) dădea prioritate 0 la 0x424E0D oricărui vehicul aflat la peste 450 m (0x64A788) de jucătorul local, iar cele cu prioritate 0 se descarcă la 0x4253FB. Dispăreau toate vehiculele conduse de acel calculator, și din copia celuilalt.
 - `s_jamn` (0x4202DA) ține minte nodurile din coadă; `s_jam` (0x424E0D) pune prioritatea 0 doar pentru ele, și doar dacă sunt la peste 450 m și de celălalt jucător.
+
+## Rețeaua și startul, din v23
+- Trafic măsurat în v22: 49% era mesajul 0x3E0 (fișa AI a fiecărui șofer: stare, drum, viteză), trimis de 0x46DE00 la fiecare cadru pentru toți șoferii proprii. `ai_` (0x46DEC1) îl trimite imediat la o schimbare de stare, la 100 ms (sub 1 km) sau 500 ms (mai departe) pentru poziție și viteză, la 2 s dacă nu s-a schimbat nimic.
+- Un mesaj compus: lungime, număr de înregistrări, apoi înregistrări. Tip 0x78: id, lungime, date. Tip 7: id, un octet, 6 float (poziție și unghiuri), 30 de octeți.
+- `rar_` (0x5C2AD6) folosește milisecunde, nu cadre: tabelul `PER` [clasa de distanță][treapta]. Camionul jucătorului pleacă la fiecare cadru pe treapta 0. Un obiect nemișcat de o secundă trece pe clasa „pe loc”.
+- `QBY` = octeții care așteaptă în coada modului. Peste 7000, treapta `TR` urcă (0-3); peste 24000 pleacă doar camionul jucătorului. `SO_SNDBUF` = 24 KB, ca întârzierea să se vadă în coada modului, nu în Windows.
+- `loc_`: startul stației 1 = (-4058,2, -2246,2, 31), în parcarea 18 (WestWood, 9 locuri). Jocul mută camionul pe cel mai apropiat drum, adică pe banda din parcare. Celelalte stații: +15 m pe X, ca înainte.

@@ -1,5 +1,21 @@
 # Changelog
 
+## v23 (2027-01-01)
+Pentru jocul în doi, prin internet.
+- **Al doilea jucător pornește din parcarea de camioane din WestWood.** Gazda rămâne în SouthGate. Cine se conectează e al doilea jucător, și la joc nou, și la CONTINUĂ.
+- **Întârzierea nu se mai adună.** Când upload-ul nu ținea pasul, mesajele se strângeau într-o coadă fără limită, iar celălalt jucător rămânea în urmă tot mai mult. Acum modul trimite mai rar cât timp conexiunea e slabă și revine singur. Scrie asta în `net.log` („Internetul nu tine pasul”).
+- **De 3-4 ori mai puțin trafic de rețea.** Jocul trimitea la fiecare cadru fișa fiecărui șofer, chiar neschimbată, și poziția fiecărei mașini parcate și a fiecărui tomberon. Acum contează timpul, distanța și ce s-a schimbat, nu cadrele pe secundă.
+- **Tasta G** îi dă colegului $1000 de la orice distanță; înainte mergea doar sub 50 m.
+- Testat sub Wine, pe o legătură de internet simulată (circa 70 ms dus-întors):
+
+| Upload | v22: cât rămâne în urmă camionul celuilalt | v23 |
+|---|---|---|
+| nelimitat | 0,02 s (180-215 KB/s) | 0 s (40-65 KB/s) |
+| 1 Mbit/s | peste 20 s, în creștere | 0,04 s |
+| 0,5 Mbit/s, cu 1% pierderi | nemăsurat | 0,1 s |
+
+- 15 minute de condus, taste la întâmplare, Convoi, Duel, single-player: fără căderi. Netestat pe Windows și pe internet real.
+
 ## v22 (2027-01-01)
 - **Traficul nu mai dispare dintr-odată.** Când peste două mașini rămâneau blocate undeva, jocul scotea de pe hartă toate mașinile aflate la peste 450 m de jucător, la amândoi, timp de circa 20 de secunde. E o regulă din jocul original, iar de când se vede departe (v19) se și observa. Acum dispar doar mașinile din coadă, și numai dacă sunt la peste 450 m de amândoi jucătorii.
 - **Corectură la v21:** scrisesem că traficul dispare când cineva cheamă 911. Nu 911 era cauza, ci coada făcută în spatele camionului blocat.

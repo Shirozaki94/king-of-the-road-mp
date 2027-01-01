@@ -15,7 +15,8 @@
 typedef struct nq { struct nq*n; int from,to; u32 len; u8 d[4]; } nq;
 static int HEAP,NRDY,NLOG,CSQ[6],CSS[6],SEV;
 static nq*volatile QH_,*volatile QT_,*volatile SH_,*volatile ST_;
-static volatile int GEN,SK,LSK,HOST,ME,MEK,PEER,PEERK;
+static volatile int GEN,SK,LSK,HOST,ME,MEK,PEER,PEERK; static volatile int QBY;      /* QBY = octeti care asteapta sa plece */
+#define QADD(x) __sync_fetch_and_add(&QBY,x)
 static int (STD*w_socket)(int,int,int),(STD*w_connect)(int,void*,int),(STD*w_bind)(int,void*,int),(STD*w_listen)(int,int),
  (STD*w_accept)(int,void*,int*),(STD*w_send)(int,void*,int,int),(STD*w_recv)(int,void*,int,int),(STD*w_close)(int),
  (STD*w_opt)(int,int,int,void*,int),(STD*w_ioctl)(int,int,int*),(STD*w_select)(int,void*,void*,void*,void*),(STD*w_err)(void),
@@ -40,16 +41,16 @@ static void nsys_(int type,int id){ int m[16],i; for(i=0;i<16;i++) m[i]=0; m[0]=
 static void spush_(int type,int from,int to,const void*d,u32 len){
   nq*q; int*h; if(SK==BAD) return; q=HALLOC(sizeof(nq)+16+len); if(!q) return;
   h=(int*)q->d; h[0]=type; h[1]=from; h[2]=to; h[3]=len; ncopy_(h+4,d,len); q->len=16+len; q->n=0;
-  LOCK(CSS); if(ST_) ST_->n=q; else SH_=q; ST_=q; UNLOCK(CSS); k_set(SEV);
+  LOCK(CSS); if(ST_) ST_->n=q; else SH_=q; ST_=q; QADD(q->len); UNLOCK(CSS); k_set(SEV);
 }
-static void sclear_(void){ nq*q,*n; LOCK(CSS); q=SH_; SH_=ST_=0; UNLOCK(CSS); for(;q;q=n){ n=q->n; HFREE(q); } }
+static void sclear_(void){ nq*q,*n; LOCK(CSS); q=SH_; SH_=ST_=0; UNLOCK(CSS); for(;q;q=n){ n=q->n; QADD(-(int)q->len); HFREE(q); } }
 static void rclear_(void){ nq*q,*n; LOCK(CSQ); q=QH_; QH_=QT_=0; UNLOCK(CSQ); for(;q;q=n){ n=q->n; HFREE(q); } }
 static void nkill_(volatile int*p,int s){                /* inchide o data, oricine ajunge primul */
   if(s!=BAD&&__sync_bool_compare_and_swap(p,s,BAD)){ w_down(s,2); w_close(s); }
 }
 static int nput_(int s,void*b,int n){ int r,o=0; while(o<n){ r=w_send(s,(u8*)b+o,n-o,0); if(r<=0) return 0; o+=r; } return 1; }
 static int nget_(int s,void*b,int n){ int r,o=0; while(o<n){ r=w_recv(s,(u8*)b+o,n-o,0); if(r<=0) return 0; o+=r; } return 1; }
-static void nopt_(int s,int ms){ int one=1; w_opt(s,6,1,&one,4); w_opt(s,0xFFFF,0x1006,&ms,4); }
+static void nopt_(int s,int ms){ int one=1,sb=24576; w_opt(s,6,1,&one,4); w_opt(s,0xFFFF,0x1006,&ms,4); w_opt(s,0xFFFF,0x1001,&sb,4); }   /* coada mica in Windows: ce nu incape asteapta la mine, unde se vede */
 static void STD nsend_(int x){                           /* un singur fir trimite; leaga mesajele mici intre ele */
   static u8 buf[16384]; nq*q,*n; int s,k; u32 last=0; (void)x;
   for(;;){
@@ -59,12 +60,14 @@ static void STD nsend_(int x){                           /* un singur fir trimit
     for(k=0;q;q=n){
       n=q->n;
       if(s!=BAD){
-        if(k+q->len>sizeof buf&&k){ if(!nput_(s,buf,k)){ nkill_(&SK,s); s=BAD; } k=0; }
-        if(s!=BAD){ if(q->len>sizeof buf){ if(!nput_(s,q->d,q->len)){ nkill_(&SK,s); s=BAD; } } else { ncopy_(buf+k,q->d,q->len); k+=q->len; } }
-      }
+        if(k+q->len>sizeof buf&&k){ if(!nput_(s,buf,k)){ nkill_(&SK,s); s=BAD; } QADD(-k); k=0; }
+        if(s!=BAD&&q->len<=sizeof buf){ ncopy_(buf+k,q->d,q->len); k+=q->len; }
+        else { if(s!=BAD&&!nput_(s,q->d,q->len)){ nkill_(&SK,s); s=BAD; } QADD(-(int)q->len); }
+      } else QADD(-(int)q->len);
       HFREE(q);
     }
     if(s!=BAD&&k&&!nput_(s,buf,k)) nkill_(&SK,s);
+    if(k) QADD(-k);
   }
 }
 static int hello_(int s){                                /* 1 = acelasi mod, 0 = altceva, 2 = alta versiune */

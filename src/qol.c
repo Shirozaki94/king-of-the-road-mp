@@ -267,18 +267,52 @@ USED int salt_(char*w,char*name,char*room){
   I(l,8)=-1; return m;
 }
 NK void s_salt(void){ __asm__("pushl 8(%esp); pushl 8(%esp); pushl %ecx; call salt_; popl %ecx; addl $8,%esp; testl %eax,%eax; jne 1f; subl $0x2a4,%esp; jmp 0x5d8d76; 1: ret $8"); }
-/* 0x5C2AB0 trimite la fiecare cadru pozitia si starea tuturor obiectelor proprii (masini, semiremorci, tomberoane).
-   Cele departe de celalalt jucator merg mai rar: masini 1 km / 2,5 km -> la 8 / 32 de cadre, tomberoane 150 m -> la 32 */
-static u8 RAR[14000];
-USED int rar_(char*o){
-  int id=I(o,0xC),n=id/10-200000,s; float m[12],x,y,d; if(!MP||!RT||n<0) return 1;
-  if(n<2000) s=n; else if((u32)(n-100000)<100000) s=2000+(n/1000*61+n%1000)%12000; else return 1;
-  if(I(o,0x10)==1&&I(o,0x14)&&id%10==1){
-    ((void TH(*)(int,float*))0x5F1C30)(I(o,0x14),m); x=m[9]-RP[0]; y=m[10]-RP[1]; d=x*x+y*y;
-    if(s>=2000) RAR[s]=d<22500.0f?0:31; else RAR[s]=d<1e6f||100000+n==I((int)I(0x6952A0,0),0x168)?0:d<6.25e6f?7:31;
-  }
-  return !((FRAME+n)&RAR[s]);
+typedef unsigned short u16; static volatile int QBY; static void nlog_(const char*f,int a,int b);   /* din net.c */
+/* 0x5C2AB0 trimitea la fiecare cadru pozitia si starea tuturor obiectelor proprii (masini, semiremorci, tomberoane): cu cat mai multe cadre, cu atat mai mult trafic.
+   De la v23 conteaza timpul: fiecare obiect pleaca la un numar de milisecunde, dupa distanta fata de celalalt jucator si dupa cat se misca.
+   Treapta TR urca singura cand conexiunea nu tine pasul (octeti care asteapta, QBY) si coboara cand merge iar; pozitiile vechi nu se mai aduna in coada. */
+static u8 RAR[14000]; static int STAT[2000]; static u16 SMIS[2000]; static u32 TN,TP,TSUS,TLIB; static int TR,FRV,TPEN;
+static const u16 PER[7][4]={{0,0,33,66},{33,33,80,160},{66,133,250,400},{250,500,1000,1500},{800,1500,2500,4000},{500,1000,2000,3000},{4000,6000,8000,10000}};   /* camionul meu, sub 300 m, sub 1 km, sub 2,5 km, mai departe, pe loc, pe loc si departe */
+static void treapta_(void){
+  TP=TN; TN=((u32 STD(*)(void))I(0x64A4BC,0))(); FRV=FRAME; if(QBY>2500) TLIB=TN;
+  if(QBY>7000&&TR<3&&TN-TSUS>400){ TR++; TSUS=TN; TPEN=TPEN?TPEN<32000?TPEN*2:TPEN:4000; nlog_("Internetul nu tine pasul: trimit mai rar (treapta %d, %d octeti in asteptare)",TR,QBY); }
+  else if(TR&&(int)(TN-TLIB)>TPEN&&(int)(TN-TSUS)>TPEN){ TR--; TSUS=TN; nlog_("Internetul merge iar: treapta %d",TR,0); }
+  else if(!TR&&TPEN&&TN-TSUS>120000) TPEN=0;
 }
+USED int rar_(char*o){
+  int id=I(o,0xC),n=id/10-200000,s,h,eu,p; float m[12],x,y,d; if(!MP||n<0) return 1;
+  if(FRV!=FRAME) treapta_();
+  if(n<2000) s=n; else if((u32)(n-100000)<100000) s=2000+(n/1000*61+n%1000)%12000; else return 1;
+  eu=100000+n==I((int)I(0x6952A0,0),0x168)||(I(0x6D0FD8,0)&&(p=I(I(0x6D0FD8,0),0x268))&&100000+n==I(p,0x168));
+  if(I(o,0x10)==1&&I(o,0x14)&&id%10==1){
+    ((void TH(*)(int,float*))0x5F1C30)(I(o,0x14),m); x=m[9]-RP[0]; y=m[10]-RP[1]; d=RT?x*x+y*y:2e6f;      /* celalalt inca incarca: fara graba */
+    if(s>=2000) RAR[s]=d<22500.0f?2:6;
+    else {
+      h=((int)(m[9]*25)*73856093)^((int)(m[10]*25)*19349663)^((int)(m[11]*25)*83492791)^((int)(m[0]*300)*2654435)^((int)(m[1]*300)*40503);
+      if(h!=STAT[s]){ STAT[s]=h; SMIS[s]=(u16)(TN>>4); }
+      RAR[s]=d<9e4f?1:d<1e6f?2:d<6.25e6f?3:4;
+      if((u16)((u16)(TN>>4)-SMIS[s])>62){ RAR[s]=RAR[s]<4?5:6; SMIS[s]=(u16)((TN>>4)-100); }   /* pe loc de peste o secunda */
+    }
+  }
+  if(eu) return !(p=PER[0][TR])||TN/p!=TP/p;
+  if(QBY>24000) return 0;
+  if(!(p=PER[RAR[s]][TR])) return 1;
+  h=(n*7919u)%p; return (TN+h)/p!=(TP+h)/p;
+}
+/* 0x46DEC1: mesajul 0x3E0, fisa AI a fiecarui sofer propriu (stare, drum, viteza), pleca la fiecare cadru pentru toti: peste jumatate din trafic.
+   Acum: schimbare de stare -> imediat; doar pozitia/viteza -> dupa distanta; nimic schimbat -> la 2 secunde. n = nodul (locul la +0x138) */
+static struct { int n,a,b; u32 t; } AIT[1024];
+USED int ai_(int n,u8*b,int l){
+  int i,k,a=5381,c=5381,p; float x,y,d; u32 dt; if(!MP||!RT) return 1; if(FRV!=FRAME) treapta_();
+  for(k=4;k<l&&b[k];k++); k+=17; if(k>l) return 1;
+  for(i=0;i<k;i++) a=a*33^b[i]; for(;i<l;i++) c=c*33^b[i];
+  for(i=(u32)n/8%1024,p=0;AIT[i].n&&AIT[i].n!=n&&p<40;p++) i=(i+1)%1024;
+  if(AIT[i].n!=n||AIT[i].a!=a) goto da;
+  dt=TN-AIT[i].t; x=(float)D(n,0x138)-RP[0]; y=(float)D(n,0x140)-RP[1]; d=x*x+y*y;
+  if(AIT[i].b==c?dt<2000:dt<(u32)((d<1e6f?100:500)<<TR)) return 0;
+da: AIT[i].n=n; AIT[i].a=a; AIT[i].b=c; AIT[i].t=TN; return 1;
+}
+NK void s_ai(void){ __asm__("movl 0xc(%esp),%eax; movl 8(%esp),%edx; pushl %ecx; pushl %eax; pushl %edx; pushl 0x30(%esp); call ai_; addl $12,%esp; popl %ecx; testl %eax,%eax; je 1f; movl $fill,%eax; jmp *%eax; 1: ret $12"); }
 NK void s_rar(void){ __asm__("pushl %ecx; pushl %ecx; call rar_; popl %ecx; popl %ecx; testl %eax,%eax; je 1f; movl $0x5c2b80,%eax; jmp *%eax; 1: ret $4"); }
 static int LUNG; static u32 HN;
 static void harta_(void){
@@ -303,6 +337,8 @@ USED int jam_(int n){
 NK void s_jamn(void){ __asm__("movl (%eax),%ecx; addl $4,%eax; movl 0x60(%ecx),%edi; testl $2,%edi; je 1f; pushal; pushl %ecx; call jamn_; popl %ecx; popal; 1: jmp 0x4202e2"); }
 NK void s_jam(void){ __asm__("pushl 0x10(%esp); call jam_; popl %ecx; testl %eax,%eax; je 1f; movl $0,0x14(%esp); movl $0,0x18(%esp); 1: jmp 0x424e1d"); }
 /* completarea soferilor de angajat (doar la client, din v15) alegea si camionagii cu marfa la bord; jocul se inchidea cu "Internal error 742" */
+/* locul de start: gazda in SouthGate, al doilea jucator in parcarea de camioane din WestWood (langa locul 3) */
+USED void loc_(int st){ if(st==1){ D(0x68A900,0)=-4058.2; D(0x68A908,0)=-2246.2; D(0x68A910,0)=31.0; } else D(0x68A900,0)+=15.0*st; }
 USED int gol_(char*p){       /* p = nod+8; bitul 1 de la +0x59: condus de celalalt calculator */
   int o,w,ok=0; if(p[0x59]&1) return 0;
   for(o=0x1FC;o<=0x200;o+=4){ w=I(p,o); if(w&&I(w,4)!=-1){ ok=1; if(I(w,0x1C)!=I(w,0x20)) return 0; } }  /* camionul si semiremorca */
@@ -424,7 +460,7 @@ USED void tick_(char*lv){
   }
   g=((volatile u8*)0x6D08A8)['G'*2];
   if(g&&!GKEY&&RT){
-    if(!o||dist_(lv)>50.0f) toast_("ESTI PREA DEPARTE DE COLEG");
+    if(!o) toast_("COLEGUL NU E INCA IN JOC");
     else if(D(n,0x88)<SUM) toast_((char*)"NU AI DESTUI BANI");
     else { money_(n,D(n,0x88)-SUM); for(i=0;i<0x98;i+=4) I(b,i)=0; I(b,0)=SUM; I(b,0x90)=BANI; send_(0x384,b,0x94); sprintf_(b,"AI DAT COLEGULUI $%d",SUM); toast_(b); }
   }
