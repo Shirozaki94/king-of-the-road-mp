@@ -1,5 +1,12 @@
 # Changelog
 
+## v21 (2027-01-01)
+Două căderi reparate, găsite conducând două camioane pe drumuri diferite: unul din GreyStone, celălalt din NorthHarbor.
+- **GreyStone.** În multiplayer, jocul se închidea imediat ce ajungea cineva în zona GreyStone. Jocul original folosește în multiplayer altă hartă pentru zona aceea (cea din modul Trial), care nu există în lumea deschisă. Toate versiunile de până acum aveau problema.
+- **„Internal error 742”.** La clientul care s-a conectat, jocul se putea închide când se elibera un loc de șofer de angajat: modul alegea uneori un camionagiu cu marfa pe camion. Acum alege doar camioane goale. Problema exista din v15.
+- Testat sub Wine: eroarea 742 provocată intenționat (versiunea veche se închide, cea nouă nu); două jocuri pornite din GreyStone și NorthHarbor, conduse de un pilot automat: cel din GreyStone a mers 12,9 km într-o sesiune, celălalt doar câțiva km; 150 de secunde de taste la întâmplare, misiunea Convoi, pornire single-player. Fără alte căderi. Netestat pe Windows.
+- **De știut:** când cineva cheamă 911, cam jumătate din trafic dispare pe ambele calculatoare și revine în aproximativ 20 de secunde.
+
 ## v20 (2026-12-31)
 Misiuni în doi: Convoi și Duel. Doar în multiplayer.
 - **Convoi (co-op, automat):** amândoi duceți marfă în același oraș. Dacă livrați la cel mult 3 minute unul de altul, fiecare primește în plus 20% din plata lui.

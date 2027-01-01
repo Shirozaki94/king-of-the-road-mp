@@ -3,6 +3,8 @@ import sys,time,math,os,subprocess,collections,heapq,ctypes; os.environ['EXE']='
 from tab import *
 X=ctypes.CDLL('libX11.so.6'); XT=ctypes.CDLL('libXtst.so.6'); X.XOpenDisplay.restype=ctypes.c_void_p; X.XStringToKeysym.restype=ctypes.c_ulong
 X.XKeysymToKeycode.argtypes=[ctypes.c_void_p,ctypes.c_ulong]; X.XFlush.argtypes=[ctypes.c_void_p]; XT.XTestFakeKeyEvent.argtypes=[ctypes.c_void_p,ctypes.c_uint,ctypes.c_int,ctypes.c_ulong]
+VAZ=float(os.environ.get('VAZ','7'))*9/9
+LENT=float(os.environ.get('LENT','5'))   # viteza in intersectii, m/s
 f1=lambda x:x[0] if isinstance(x,(tuple,list)) else x
 class Car:
     def __init__(s,k,disp,m): s.k=k; s.m=m; s.d=X.XOpenDisplay(disp.encode()); s.c={n:X.XKeysymToKeycode(s.d,X.XStringToKeysym(n.encode())) for n in('Up','Down','Left','Right','space')}; s.on=set(); s.at=0; s.last=(0,None); s.stuck=time.time(); s.back=0; s.ph=None; s.yr=0
@@ -20,7 +22,7 @@ def drive(c,path,vmax,others=()):
     p,h,v,_=c.st(); n=c.at
     # inainteaza pe drum
     best=min(range(n,min(n+40,len(path))),key=lambda i:math.hypot(path[i][0]-p[0],path[i][1]-p[1])) if n<len(path) else n
-    c.at=best; L=7+v*.9; i=best
+    c.at=best; L=VAZ+v*(.9 if VAZ>=7 else .65); i=best
     while i<len(path)-1 and math.hypot(path[i][0]-p[0],path[i][1]-p[1])<L: i+=1
     q=path[i]; hx=math.hypot(*h) or 1; hh=(h[0]/hx,h[1]/hx); ex,ey=q[0]-p[0],q[1]-p[1]; al=ex*hh[0]+ey*hh[1]; la=-ex*hh[1]+ey*hh[0]; e=math.atan2(la,al); t=time.time(); hd=math.atan2(hh[1],hh[0])
     if c.ph:
@@ -31,7 +33,7 @@ def drive(c,path,vmax,others=()):
     # curbura inainte -> viteza
     j=min(len(path)-1,best+int(8+v*1.2)); k=min(len(path)-1,best+int(4+v*.6)); vm=vmax
     if j>k>best:
-        a1=math.atan2(path[k][1]-path[best][1],path[k][0]-path[best][0]); a2=math.atan2(path[j][1]-path[k][1],path[j][0]-path[k][0]); t=abs((a2-a1+math.pi)%(2*math.pi)-math.pi); vm=min(vmax,max(5,vmax*(1-1.5*t)))
+        a1=math.atan2(path[k][1]-path[best][1],path[k][0]-path[best][0]); a2=math.atan2(path[j][1]-path[k][1],path[j][0]-path[k][0]); t=abs((a2-a1+math.pi)%(2*math.pi)-math.pi); vm=min(vmax,max(LENT,vmax*(1-1.5*t)))
     for o in others:
         dx,dy=o[0]-p[0],o[1]-p[1]; a=dx*hh[0]+dy*hh[1]; l=abs(-dx*hh[1]+dy*hh[0])
         if 0<a<8+v*1.6 and l<2.4: vm=min(vm,max(0,(a-9)*.6))

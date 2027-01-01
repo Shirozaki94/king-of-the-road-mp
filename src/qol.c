@@ -291,6 +291,12 @@ static void harta_(void){
   if(!(q=WANT)){ DONE=1; return; }
   I(l,8)=0; ((int TH(*)(int,int,char*))0x5E3B00)(l,0xFFF,q); if(I(l,0x14)) NMOD++; HN=now+100;
 }
+/* completarea soferilor de angajat (doar la client, din v15) alegea si camionagii cu marfa la bord; jocul se inchidea cu "Internal error 742" */
+USED int gol_(char*p){       /* p = nod+8; bitul 1 de la +0x59: condus de celalalt calculator */
+  int o,w,ok=0; if(p[0x59]&1) return 0;
+  for(o=0x1FC;o<=0x200;o+=4){ w=I(p,o); if(w&&I(w,4)!=-1){ ok=1; if(I(w,0x1C)!=I(w,0x20)) return 0; } }  /* camionul si semiremorca */
+  return ok&&((char(*)(char*))0x4190A0)(p)!=0;
+}
 /* misiuni in doi, din v20. Marfa: inregistrari de 0x90 la [camion sau semiremorca]+0x1C..0x20; +0xC = orasul de destinatie.
    CONVOI: amandoi livreaza in acelasi oras la cel mult 3 minute distanta: +20% din plata fiecaruia.
    DUEL (tasta K la amandoi, marfa spre acelasi oras): primul care livreaza ia +30%. */

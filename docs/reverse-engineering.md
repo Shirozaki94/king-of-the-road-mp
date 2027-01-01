@@ -234,3 +234,7 @@ Loguri in folderul jocului: `aimsg.log`, `warn.log`, `ht2_gog.log`. De la v4, li
 - Reglaje în `src/qol.c`: procentele din `livrat_` și `mprim_`, `TCONV` (fereastra de convoi).
 - Punctul de start: 0x68A900 (3 double), citit la 0x4230BE; jocul își calculează singur camera. Folosit de `altoras.sh`.
 
+## GreyStone și șoferii de angajat, din v21
+- Steagul multiplayer (0x68C27C) alege harta modului Trial (modulul `tr`) pentru zona GreyStone, în trei locuri: materialele vegetației (0x613CCC), orientarea terenului (0x614168), camera `room_tr_000` (0x619222). În lumea deschisă `tr` nu există, iar jocul cădea la 0x4C4757. Cele trei salturi sunt scoase, deci se folosește `aa`, ca în single-player.
+- Evenimentele periodice ale jocului: lista de la 0x68A8FC, nod +8 = evenimentul, +0x10 ora (double), +0x18 perioada, +0x20 numele, +0x28 funcția. `updateGhosts` (0x420FC0, la 6 s) cheamă la client completarea șoferilor de angajat (0x423BC0).
+- 0x419100 (șofer -> de angajat) cere ca fișa de încărcătură să fie goală (+0x1C = +0x20), altfel `Internal error 742`, Ai_main.cpp:4914. `gol_` filtrează candidații la 0x45E0C2: nu e condus de celălalt calculator (nod +0x61, bitul 1 = al celuilalt) și nici camionul (+0x204), nici semiremorca (+0x208) nu au marfă.
